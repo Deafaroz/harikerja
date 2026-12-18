@@ -4,6 +4,11 @@ Aplikasi absensi dan HR multi-tenant berbasis web. Mobile-first, PWA fullscreen.
 
 URL produksi: https://harikerja.freebuff.site
 
+## Unduh APK
+
+APK Android (debug) tersedia di rilis GitHub:
+https://github.com/Deafaroz/harikerja/releases/latest
+
 ## Stack
 
 - Frontend: HTML, CSS, JavaScript murni.
@@ -33,4 +38,4 @@ URL produksi: https://harikerja.freebuff.site
 
 ## Catatan
 
-Repo ini berisi deskripsi dan fitur aplikasi. Kode sumber tidak disertakan.
+Repo ini berisi deskripsi, fitur, dan workflow build APK. Kode sumber aplikasi web tidak disertakan.
