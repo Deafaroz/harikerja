@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Gaji & Tarif · HariKerja</title>
+
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --hk-bg: #0E2A34;
+      --hk-surface: #0D2732;
+      --hk-surface-subtle: #0E2A34;
+      --hk-border: #214B57;
+      --hk-border-hover: #214B57;
+      --hk-text: #D9F5F2;
+      --hk-text-secondary: #D9F5F2;
+      --hk-muted: #86B2B8;
+      --hk-primary: #5CE1CF;
+      --hk-primary-hover: #9BF5E9;
+      --hk-primary-soft: #12363D;
+      --hk-primary-border: #2A6E70;
+      --hk-emerald: #9BF5E9;
+      --hk-emerald-soft: #12363D;
+      --hk-amber: #c9891a;
+      --hk-amber-soft: #3A2D1C;
+      --hk-rose: #FDA769;
+      --hk-rose-soft: #3A2226;
+      --hk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --hk-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      --hk-radius-lg: 16px;
+      --hk-radius-md: 12px;
+      --hk-radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--hk-bg);
+      color: var(--hk-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .dash { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .dash__bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 64px;
+      padding: 0 clamp(1rem, 3vw, 2rem);
+      background: rgba(7, 26, 33, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hk-border);
+    }
+
+    .logo { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--hk-text); }
+    .logo__mark { width: 36px; height: 36px; border-radius: 10px; background: var(--hk-primary); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(92, 225, 207, 0.28); transition: background-color 0.15s ease; }
+    .logo:hover .logo__mark { background: var(--hk-primary-hover); }
+    .logo__mark svg { width: 20px; height: 20px; }
+    .logo__text { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; color: var(--hk-text); }
+
+    .dash__company { font-size: 0.85rem; font-weight: 500; color: var(--hk-muted); background: var(--hk-surface-subtle); border: 1px solid var(--hk-border); padding: 0.3rem 0.85rem; border-radius: 9999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50vw; }
+
+    .dash__avatar { width: 38px; height: 38px; border-radius: 9999px; border: 1px solid var(--hk-border); background: var(--hk-text); color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease; flex-shrink: 0; }
+    .dash__avatar:hover { background: var(--hk-primary); border-color: var(--hk-primary); transform: translateY(-1px); }
+
+    .salary-shell { width: 100%; max-width: 1240px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem) 3.5rem; flex: 1; }
+
+    #load-error:not([hidden]), #msg:not([hidden]) { padding: 0.85rem 1rem; border-radius: var(--hk-radius-md); font-size: 0.85rem; font-weight: 500; margin-bottom: 1.25rem; border: 1px solid; }
+    #load-error.alert-error { background: var(--hk-rose-soft); border-color: #3A2226; color: #F4A28E; }
+    #msg { background: var(--hk-primary-soft); border-color: var(--hk-primary-border); color: var(--hk-primary-hover); }
+
+    .page-head { margin-bottom: 1.5rem; }
+    .page-head__eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--hk-primary); margin-bottom: 0.35rem; }
+    .page-head h1 { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 800; font-size: clamp(1.5rem, 2.5vw, 1.85rem); letter-spacing: -0.025em; color: var(--hk-text); line-height: 1.2; }
+    .page-head .muted.small { margin: 0.35rem 0 0; font-size: 0.875rem; color: var(--hk-muted); }
+
+    .segmented-nav-wrap { margin-bottom: 1.5rem; }
+    .segmented-nav { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.35rem; background: var(--hk-surface); border: 1px solid var(--hk-border); border-radius: 14px; box-shadow: var(--hk-shadow-sm); }
+    .seg-tab { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.1rem; border: none; border-radius: 10px; background: transparent; color: var(--hk-muted); font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
+    .seg-tab:hover { color: var(--hk-text); background: var(--hk-surface-subtle); }
+    .seg-tab[aria-selected="true"] { background: var(--hk-primary); color: #ffffff; box-shadow: 0 2px 8px rgba(92, 225, 207, 0.25); }
+    .seg-tab svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .tab-panel[hidden] { display: none !important; }
+    .workspace-split { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; animation: panelFade 0.22s ease-out; }
+    @media (min-width: 960px) { .workspace-split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); } .sticky-col { position: sticky; top: 84px; } }
+    @keyframes panelFade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .stack-col { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .card { background: var(--hk-surface); border: 1px solid var(--hk-border); border-radius: var(--hk-radius-lg); box-shadow: var(--hk-shadow-card); padding: clamp(1.25rem, 2.5vw, 1.75rem); margin: 0; }
+    .card-header { display: flex; align-items: flex-start; gap: 0.75rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid #0E2A34; }
+    .card-header__icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-header__icon--indigo { background: var(--hk-primary-soft); color: var(--hk-primary); }
+    .card-header__icon--emerald { background: var(--hk-emerald-soft); color: var(--hk-emerald); }
+    .card-header__icon--amber { background: var(--hk-amber-soft); color: var(--hk-amber); }
+    .card-header h2, .card-header h3 { margin: 0; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--hk-text); line-height: 1.3; }
+    .card-header p { margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--hk-muted); }
+    .card-header > .btn { margin-left: auto; flex-shrink: 0; height: 36px; padding: 0 1rem; font-size: 0.8rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (min-width: 600px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; margin-bottom: 1rem; }
+    .grid-2 .field { margin-bottom: 0; }
+    .field label:not(.toggle) { font-size: 0.8rem; font-weight: 600; color: var(--hk-text-secondary); margin-bottom: 0.4rem; }
+    .field-hint { font-weight: 400; color: #7C9FA5; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-prefix, .input-suffix { position: absolute; font-size: 0.8rem; font-weight: 500; color: #7C9FA5; pointer-events: none; }
+    .input-prefix { left: 0.85rem; }
+    .input-suffix { right: 0.85rem; }
+    .field input[type="text"], .field input[type="number"], .field input[type="date"], .field select { width: 100%; height: 42px; padding: 0.55rem 0.85rem; border-radius: var(--hk-radius-md); border: 1px solid var(--hk-border); background-color: var(--hk-surface); color: var(--hk-text); font-family: inherit; font-size: 0.875rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .field input.has-prefix { padding-left: 2.35rem; }
+    .field input.has-suffix { padding-right: 3.75rem; }
+    .field input.has-suffix-lg { padding-right: 5.5rem; }
+    .field input:hover, .field select:hover { border-color: var(--hk-border-hover); }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--hk-primary); box-shadow: 0 0 0 3px rgba(92, 225, 207, 0.14); }
+
+    .toggle-card { padding: 0.85rem 1rem; border-radius: var(--hk-radius-md); background: var(--hk-surface-subtle); border: 1px solid var(--hk-border); transition: border-color 0.15s ease; }
+    .toggle-card:hover { border-color: var(--hk-border-hover); }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; cursor: pointer; user-select: none; margin: 0; }
+    .toggle input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-text-group { display: flex; flex-direction: column; }
+    .toggle-label { font-size: 0.82rem; font-weight: 600; color: var(--hk-text); }
+    .toggle-sub { font-size: 0.72rem; color: var(--hk-muted); margin-top: 0.1rem; }
+    .toggle-track { position: relative; width: 42px; height: 24px; border-radius: 9999px; background: #214B57; flex-shrink: 0; transition: background-color 0.2s ease; }
+    .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9999px; background: #0D2732; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .toggle input:checked + .toggle-track { background: var(--hk-primary); }
+    .toggle input:checked + .toggle-track::after { transform: translateX(18px); }
+    .toggle input:focus-visible + .toggle-track { box-shadow: 0 0 0 3px rgba(92, 225, 207, 0.22); }
+
+    .wizard-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; padding-top: 1.15rem; margin-top: 0.5rem; border-top: 1px solid #0E2A34; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 42px; padding: 0 1.25rem; border-radius: var(--hk-radius-md); font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; border: 1px solid transparent; }
+    .btn-primary { background: var(--hk-primary); color: #ffffff; box-shadow: 0 2px 6px rgba(92, 225, 207, 0.22); }
+    .btn-primary:hover { background: var(--hk-primary-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-ghost { background: transparent; color: var(--hk-muted); border-color: var(--hk-border); }
+    .btn-ghost:hover { background: var(--hk-surface-subtle); color: var(--hk-text); }
+
+    .sim-box { background: var(--hk-surface-subtle); border: 1px solid var(--hk-border); border-radius: var(--hk-radius-md); padding: 1rem; margin-bottom: 1rem; }
+    .sim-slider-row { margin-bottom: 0.85rem; }
+    .sim-slider-row:last-child { margin-bottom: 0; }
+    .sim-slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--hk-text-secondary); margin-bottom: 0.35rem; }
+    .sim-pill { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.75rem; font-weight: 700; color: var(--hk-primary); background: var(--hk-primary-soft); border: 1px solid var(--hk-primary-border); padding: 0.15rem 0.55rem; border-radius: 6px; }
+    .sim-range { width: 100%; accent-color: var(--hk-primary); cursor: pointer; height: 6px; }
+    .sim-ref-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; margin-top: 0.75rem; border-top: 1px dashed var(--hk-border); font-size: 0.78rem; color: var(--hk-muted); }
+    .sim-ref-input { width: 135px; height: 32px; padding: 0 0.6rem; border-radius: 8px; border: 1px solid var(--hk-border); background: #0D2732; font-size: 0.78rem; font-weight: 600; color: var(--hk-text); text-align: right; }
+
+    .sim-breakdown { display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.82rem; }
+    .sim-line { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #0E2A34; }
+    .sim-line__label { color: var(--hk-muted); }
+    .sim-line__val { font-weight: 600; color: var(--hk-text); }
+    .sim-total-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; margin-top: 0.5rem; border-radius: var(--hk-radius-md); background: var(--hk-rose-soft); border: 1px solid #3A2226; }
+    .sim-total-bar__label { font-size: 0.8rem; font-weight: 600; color: #F4A28E; }
+    .sim-total-bar__amount { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--hk-rose); }
+    .sim-note { margin-top: 0.85rem; padding: 0.7rem 0.85rem; border-radius: 10px; background: var(--hk-primary-soft); border: 1px solid var(--hk-primary-border); font-size: 0.75rem; color: #9BF5E9; display: flex; align-items: flex-start; gap: 0.5rem; }
+
+    .thp-hero { background: linear-gradient(135deg, #0F3944 0%, #0A222B 100%); color: #ffffff; border-radius: var(--hk-radius-md); padding: 1.25rem; margin-bottom: 1rem; }
+    .thp-hero__top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem; color: #B5DADB; }
+    .thp-hero__badge { padding: 0.2rem 0.6rem; border-radius: 9999px; background: rgba(255,255,255,0.12); font-size: 0.7rem; font-weight: 600; color: #B5DADB; }
+    .thp-hero__total { margin: 0.5rem 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
+    .thp-hero__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.78rem; }
+    .thp-hero__sublabel { display: block; font-size: 0.7rem; color: #7C9FA5; margin-bottom: 0.15rem; }
+    .thp-hero__subval { font-weight: 600; color: #D9F5F2; }
+    .thp-hero__subval--plus { color: #2A6E70; }
+
+    .status-line { margin: 0 0 0.85rem; font-size: 0.78rem; color: var(--hk-muted); }
+    #policy-list, #comp-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    #policy-list > div, #policy-list > article, #policy-list > li, #comp-list > div, #comp-list > article, #comp-list > li, .hk-list-item { padding: 0.95rem 1.05rem; border-radius: var(--hk-radius-md); background: var(--hk-surface-subtle); border: 1px solid var(--hk-border); transition: border-color 0.15s ease, background-color 0.15s ease; }
+    #policy-list > div:hover, #comp-list > div:hover, .hk-list-item:hover { background: #0D2732; border-color: var(--hk-primary-border); }
+    .hk-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .hk-item-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--hk-text); margin: 0; }
+    .hk-item-meta { font-size: 0.75rem; color: var(--hk-muted); margin: 0.2rem 0 0; }
+    .hk-badge { display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; border-radius: 9999px; font-size: 0.68rem; font-weight: 700; background: var(--hk-emerald-soft); color: var(--hk-emerald); border: 1px solid #1F4F4F; }
+    .hk-badge--muted { background: #0E2A34; color: var(--hk-muted); border-color: var(--hk-border); }
+    .hk-item-specs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; padding-top: 0.6rem; border-top: 1px solid #214B57; font-size: 0.73rem; color: var(--hk-text-secondary); }
+    .hk-spec-chip { background: #0D2732; border: 1px solid var(--hk-border); padding: 0.18rem 0.5rem; border-radius: 6px; }
+
+    .toast:not([hidden]) { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 60; padding: 0.8rem 1.15rem; border-radius: var(--hk-radius-md); background: var(--hk-text); color: #ffffff; font-size: 0.85rem; font-weight: 500; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25); max-width: calc(100vw - 2rem); }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Gaji & Tarif</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <main class="salary-shell">
+      <div id="load-error" class="alert alert-error" hidden></div>
+      <div id="msg" hidden></div>
+
+      <header class="page-head">
+        <div class="page-head__eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <span>Kompensasi & Kebijakan Kehadiran</span>
+        </div>
+        <h1 id="page-title">Tarif Absensi</h1>
+        <p class="muted small">Aturan potongan absensi dan gaji karyawan.</p>
+      </header>
+
+            <div id="panel-policy" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-policy">
+        <div class="workspace-split">
+          <section class="card" aria-labelledby="heading-policy-form">
+            <div class="card-header">
+              <span class="card-header__icon card-header__icon--indigo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </span>
+              <div>
+                <h2 id="heading-policy-form">Tarif absensi (kebijakan)</h2>
+                <p>Atur toleransi keterlambatan, tarif potongan per menit, dan validasi kehadiran.</p>
+              </div>
+              <button class="btn btn-primary" id="p-submit" type="submit" form="policy-form">Simpan tarif</button>
+            </div>
+
+            <form id="policy-form" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="p-name">Nama kebijakan</label>
+                  <input id="p-name" type="text" required maxlength="80" value="Kebijakan standar" />
+                </div>
+                <div class="field">
+                  <label for="p-from">Berlaku mulai</label>
+                  <input id="p-from" type="date" required />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="p-to">Berlaku sampai <span class="field-hint">(opsional)</span></label>
+                  <input id="p-to" type="date" />
+                </div>
+                <div class="field">
+                  <label for="p-grace">Toleransi terlambat (menit)</label>
+                  <div class="input-wrap">
+                    <input id="p-grace" type="number" min="0" value="10" class="has-suffix" />
+                    <span class="input-suffix">menit</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="p-late">Potongan per menit terlambat</label>
+                  <div class="input-wrap">
+                    <span class="input-prefix">Rp</span>
+                    <input id="p-late" type="number" step="0.01" min="0" value="0" class="has-prefix" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="p-cap">Batas potongan terlambat (%)</label>
+                  <div class="input-wrap">
+                    <input id="p-cap" type="number" step="0.01" min="0" max="100" value="100" class="has-suffix" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="p-early">Potongan per menit pulang cepat</label>
+                  <div class="input-wrap">
+                    <span class="input-prefix">Rp</span>
+                    <input id="p-early" type="number" step="0.01" min="0" value="0" class="has-prefix" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="p-absent">Pengali potongan absen (hari)</label>
+                  <div class="input-wrap">
+                    <input id="p-absent" type="number" step="0.01" min="0" value="1" class="has-suffix-lg" />
+                    <span class="input-suffix">× harian</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="p-attendance-rate">Rate kehadiran (Rp/hari)</label>
+                  <div class="input-wrap">
+                    <span class="input-prefix">Rp</span>
+                    <input id="p-attendance-rate" type="number" min="0" step="1000" value="0" class="has-prefix" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="p-working-days">Hari kerja per bulan</label>
+                  <div class="input-wrap">
+                    <input id="p-working-days" type="number" min="1" max="31" value="22" class="has-suffix" />
+                    <span class="input-suffix">hari</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field toggle-card">
+                  <label class="toggle" for="p-missing">
+                    <span class="toggle-text-group">
+                      <span class="toggle-label">Absen tidak lengkap = absen</span>
+                      <span class="toggle-sub">Lupa absen pulang dihitung mangkir</span>
+                    </span>
+                    <input type="checkbox" id="p-missing" checked />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="field toggle-card">
+                  <label class="toggle" for="p-geofence">
+                    <span class="toggle-text-group">
+                      <span class="toggle-label">Wajib di dalam area</span>
+                      <span class="toggle-sub">Validasi koordinat lokasi kerja</span>
+                    </span>
+                    <input type="checkbox" id="p-geofence" checked />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+              </div>
+
+            </form>
+          </section>
+
+          <div class="stack-col sticky-col">
+            <section class="card" aria-label="Simulator Potongan Absensi">
+              <div class="card-header">
+                <span class="card-header__icon card-header__icon--amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/>
+                    <line x1="16" y1="14" x2="16" y2="18"/>
+                    <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+                    <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3>Simulator Potongan Langsung</h3>
+                  <p>Uji dampak aturan tarif di samping secara real-time.</p>
+                </div>
+              </div>
+
+              <div class="sim-box">
+                <div class="sim-slider-row">
+                  <div class="sim-slider-head">
+                    <label for="sim-late-mins">Uji Keterlambatan Masuk</label>
+                    <span class="sim-pill" id="sim-late-mins-badge">25 menit</span>
+                  </div>
+                  <input type="range" id="sim-late-mins" class="sim-range" min="0" max="120" value="25" />
+                </div>
+
+                <div class="sim-slider-row">
+                  <div class="sim-slider-head">
+                    <label for="sim-early-mins">Uji Pulang Lebih Cepat</label>
+                    <span class="sim-pill" id="sim-early-mins-badge">0 menit</span>
+                  </div>
+                  <input type="range" id="sim-early-mins" class="sim-range" min="0" max="120" value="0" />
+                </div>
+
+                <div class="sim-slider-row">
+                  <div class="sim-slider-head">
+                    <label for="sim-absent-days">Uji Hari Mangkir / Absen</label>
+                    <span class="sim-pill" id="sim-absent-days-badge">0 hari</span>
+                  </div>
+                  <input type="range" id="sim-absent-days" class="sim-range" min="0" max="5" step="0.5" value="0" />
+                </div>
+
+                <div class="sim-ref-row">
+                  <label for="sim-daily-wage">Acuan Upah Harian (Rp)</label>
+                  <input type="number" id="sim-daily-wage" class="sim-ref-input" min="0" step="10000" value="350000" />
+                </div>
+              </div>
+
+              <div class="sim-breakdown">
+                <div class="sim-line">
+                  <span class="sim-line__label">Menit telat kena tarif (setelah toleransi <strong id="sim-grace-display">10</strong> mnt)</span>
+                  <span class="sim-line__val" id="sim-chargeable-late">15 menit</span>
+                </div>
+                <div class="sim-line">
+                  <span class="sim-line__label">Potongan keterlambatan (maks. <span id="sim-cap-display">100</span>% harian)</span>
+                  <span class="sim-line__val" id="sim-late-cost">Rp 0</span>
+                </div>
+                <div class="sim-line">
+                  <span class="sim-line__label">Potongan pulang cepat</span>
+                  <span class="sim-line__val" id="sim-early-cost">Rp 0</span>
+                </div>
+                <div class="sim-line">
+                  <span class="sim-line__label">Potongan absen (<span id="sim-absent-mult-display">1</span>× upah harian)</span>
+                  <span class="sim-line__val" id="sim-absent-cost">Rp 0</span>
+                </div>
+
+                <div class="sim-total-bar">
+                  <span class="sim-total-bar__label">Total Simulasi Potongan</span>
+                  <span class="sim-total-bar__amount" id="sim-total-deduction">Rp 0</span>
+                </div>
+              </div>
+
+              <div class="sim-note" id="sim-policy-flags">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <span id="sim-policy-flags-text">Validasi aktif: Absen tidak lengkap dihitung mangkir & wajib di dalam area kerja.</span>
+              </div>
+            </section>
+
+            <section class="card" aria-label="Daftar Kebijakan Tarif Absensi">
+              <div class="card-header" style="margin-bottom:0.85rem; padding-bottom:0.75rem;">
+                <div>
+                  <h3>Daftar Kebijakan Tersimpan</h3>
+                  <p>Riwayat aturan tarif absensi yang berlaku di perusahaan.</p>
+                </div>
+              </div>
+              <p class="muted small status-line" id="policy-status">Memuat…</p>
+              <div id="policy-list"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+
+      <section class="card" aria-labelledby="heading-leave-balance" style="margin-top:1rem;">
+        <div class="card-header">
+          <div>
+            <h2 id="heading-leave-balance">Saldo cuti karyawan</h2>
+            <p>Atur saldo awal cuti per karyawan, jenis cuti, dan tahun.</p>
+          </div>
+        </div>
+        <form id="balance-form" novalidate>
+          <div class="field">
+            <label for="b-emp">Karyawan</label>
+            <select id="b-emp" required></select>
+          </div>
+          <div class="field">
+            <label for="b-type">Jenis cuti</label>
+            <select id="b-type" required></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="b-year">Tahun</label>
+              <input id="b-year" type="number" min="2020" max="2100" required />
+            </div>
+            <div class="field">
+              <label for="b-days">Saldo (hari)</label>
+              <input id="b-days" type="number" step="0.5" min="0" required />
+            </div>
+          </div>
+          <div class="wizard-actions">
+            <button class="btn btn-primary" id="b-submit" type="submit">Simpan saldo</button>
+          </div>
+        </form>
+        <p class="muted small status-line" id="balance-status" style="margin-top:0.75rem;">Memuat…</p>
+        <div id="balance-list"></div>
+      </section>
+
+      </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function formatIDR(amount) {
+        const val = Number(amount) || 0;
+        return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+      }
+
+      window.activateSalaryTab = function (tabName) {
+        const isPolicy = tabName === 'policy';
+        const btnPolicy = document.getElementById('tab-btn-policy');
+        const btnComp = document.getElementById('tab-btn-comp');
+        const panelPolicy = document.getElementById('panel-policy');
+        const panelComp = document.getElementById('panel-comp');
+
+        if (btnPolicy) btnPolicy.setAttribute('aria-selected', isPolicy ? 'true' : 'false');
+        if (btnComp) btnComp.setAttribute('aria-selected', !isPolicy ? 'true' : 'false');
+        if (panelPolicy) panelPolicy.hidden = !isPolicy;
+        if (panelComp) panelComp.hidden = isPolicy;
+
+        updateLiveSimulators();
+      };
+
+      function updateLiveSimulators() {
+        const grace = Math.max(0, Number(document.getElementById('p-grace')?.value) || 0);
+        const lateRate = Math.max(0, Number(document.getElementById('p-late')?.value) || 0);
+        const capPct = Math.min(100, Math.max(0, Number(document.getElementById('p-cap')?.value) || 100));
+        const earlyRate = Math.max(0, Number(document.getElementById('p-early')?.value) || 0);
+        const absentMult = Math.max(0, Number(document.getElementById('p-absent')?.value) || 0);
+        const attendanceRate = Math.max(0, Number(document.getElementById('p-attendance-rate')?.value) || 0);
+        const workingDays = Math.max(1, Number(document.getElementById('p-working-days')?.value) || 22);
+        const isMissing = Boolean(document.getElementById('p-missing')?.checked);
+        const isGeofence = Boolean(document.getElementById('p-geofence')?.checked);
+
+        const testLateMins = Math.max(0, Number(document.getElementById('sim-late-mins')?.value) || 0);
+        const testEarlyMins = Math.max(0, Number(document.getElementById('sim-early-mins')?.value) || 0);
+        const testAbsentDays = Math.max(0, Number(document.getElementById('sim-absent-days')?.value) || 0);
+        const refDailyWage = Math.max(0, Number(document.getElementById('sim-daily-wage')?.value) || 0);
+
+        const lateBadge = document.getElementById('sim-late-mins-badge');
+        const earlyBadge = document.getElementById('sim-early-mins-badge');
+        const absentBadge = document.getElementById('sim-absent-days-badge');
+        if (lateBadge) lateBadge.textContent = testLateMins + ' menit';
+        if (earlyBadge) earlyBadge.textContent = testEarlyMins + ' menit';
+        if (absentBadge) absentBadge.textContent = testAbsentDays + ' hari';
+
+        const chargeableLate = Math.max(0, testLateMins - grace);
+        const rawLateDeduction = chargeableLate * lateRate;
+        const maxLateDeduction = refDailyWage * (capPct / 100);
+        const finalLateDeduction = refDailyWage > 0 ? Math.min(rawLateDeduction, maxLateDeduction) : rawLateDeduction;
+
+        const earlyDeduction = testEarlyMins * earlyRate;
+        const absentDeduction = testAbsentDays * absentMult * refDailyWage;
+        const totalDeduction = finalLateDeduction + earlyDeduction + absentDeduction;
+
+        const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+
+        setEl('sim-grace-display', String(grace));
+        setEl('sim-chargeable-late', chargeableLate + ' menit');
+        setEl('sim-cap-display', String(capPct));
+        setEl('sim-late-cost', formatIDR(finalLateDeduction));
+        setEl('sim-early-cost', formatIDR(earlyDeduction));
+        setEl('sim-absent-mult-display', String(absentMult));
+        setEl('sim-absent-cost', formatIDR(absentDeduction));
+        setEl('sim-total-deduction', formatIDR(totalDeduction));
+
+        const missingRule = isMissing ? 'Absen tidak lengkap dihitung mangkir' : 'Absen tidak lengkap ditoleransi';
+        const geoRule = isGeofence ? 'wajib di dalam area kerja' : 'lokasi kerja fleksibel';
+        setEl('sim-policy-flags-text', 'Validasi aktif: ' + missingRule + ' & ' + geoRule + '.');
+
+        const empSelect = document.getElementById('c-emp');
+        const empLabel = empSelect && empSelect.selectedIndex >= 0 && empSelect.options[empSelect.selectedIndex]?.text
+          ? empSelect.options[empSelect.selectedIndex].text
+          : 'Karyawan Terpilih';
+
+        const basePay = Math.max(0, Number(document.getElementById('c-base')?.value) || 0);
+        const allowPay = Math.max(0, Number(document.getElementById('c-allow')?.value) || 0);
+        const totalPay = basePay + allowPay;
+        const estDailyPay = attendanceRate > 0 ? attendanceRate : (workingDays > 0 ? totalPay / workingDays : 0);
+        const estOneDayAbsent = estDailyPay * absentMult;
+        const estAttendancePay = estDailyPay * workingDays;
+
+        setEl('thp-emp-label', empLabel);
+        setEl('thp-total-val', formatIDR(totalPay));
+        setEl('thp-base-val', formatIDR(basePay));
+        setEl('thp-allow-val', '+ ' + formatIDR(allowPay));
+        setEl('thp-daily-val', formatIDR(estDailyPay) + ' / hari');
+        setEl('thp-absent-mult', String(absentMult));
+        setEl('thp-absent-val', formatIDR(estOneDayAbsent));
+        setEl('thp-working-days', String(workingDays));
+        setEl('thp-attendance-pay-val', formatIDR(estAttendancePay));
+        const rateDaysEl = document.getElementById('thp-rate-days');
+        if (rateDaysEl) rateDaysEl.textContent = String(workingDays);
+      }
+
+      const watchedIds = [
+        'p-grace', 'p-late', 'p-cap', 'p-early', 'p-absent', 'p-attendance-rate', 'p-working-days', 'p-missing', 'p-geofence',
+        'sim-late-mins', 'sim-early-mins', 'sim-absent-days', 'sim-daily-wage',
+        'c-emp', 'c-base', 'c-allow'
+      ];
+
+      watchedIds.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateLiveSimulators);
+          el.addEventListener('change', updateLiveSimulators);
+        }
+      });
+
+      window.addEventListener('DOMContentLoaded', function () {
+        updateLiveSimulators();
+
+      });
+    })();
+  </script>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/attendance-policy.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

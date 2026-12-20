@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Shift · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+
+  <style>
+    /* Header & Aksi */
+    .shift-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .shift-header__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    /* Ringkasan Statistik & Weekly Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (min-width: 820px) {
+      .matrix-grid {
+        grid-template-columns: 280px 1fr;
+        align-items: stretch;
+      }
+    }
+    .matrix-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    .matrix-stat {
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: var(--surface, #0D2732);
+      border: 1px solid var(--border, #214B57);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .matrix-stat__label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted, #86B2B8);
+    }
+    .matrix-stat__val {
+      margin-top: 0.25rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text, #D9F5F2);
+    }
+    .matrix-card {
+      padding: 0.95rem 1.1rem;
+      border-radius: 12px;
+      background: var(--surface, #0D2732);
+      border: 1px solid var(--border, #214B57);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .matrix-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .matrix-card__title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text, #D9F5F2);
+    }
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.4rem;
+    }
+    .week-pill {
+      padding: 0.5rem 0.25rem;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border, #214B57);
+      background: var(--surface-alt, #0E2A34);
+      color: var(--text-muted, #86B2B8);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .week-pill.is-active {
+      background: #12363D;
+      border-color: #F0C98A;
+      color: #5CE1CF;
+    }
+    .week-pill span {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Pengelompokan Form di Drawer */
+    .shift-group-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #86B2B8);
+      margin: 1.25rem 0 0.75rem;
+      padding-bottom: 0.375rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+    .shift-group-title:first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    .shift-time-box {
+      padding: 0.875rem;
+      border-radius: 10px;
+      background: var(--surface-alt, #0E2A34);
+      border: 1px solid var(--border, #214B57);
+      margin-bottom: 1rem;
+    }
+    .shift-time-box .grid-2:last-child .field {
+      margin-bottom: 0;
+    }
+
+    .shift-toggle-card {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 0.875rem;
+      border: 1px solid var(--border, #214B57);
+      border-radius: 10px;
+      background: var(--surface, #0D2732);
+    }
+
+    /* Enhancer Kartu Shift di #shift-list */
+    .shift-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border, #214B57);
+      font-size: 0.76rem;
+      color: var(--text-muted, #86B2B8);
+    }
+    .shift-days-mini {
+      display: inline-flex;
+      gap: 0.25rem;
+    }
+    .shift-day-tag {
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: #0E2A34;
+      color: #7C9FA5;
+    }
+    .shift-day-tag.is-on {
+      background: #12363D;
+      color: #9BF5E9;
+    }
+
+    /* Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface, #0D2732);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+    .drawer__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+    .drawer__head h2 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+    .drawer__close {
+      background: transparent;
+      border: none;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted, #86B2B8);
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+    }
+    .drawer__close:hover {
+      background: var(--surface-alt, #0E2A34);
+    }
+    .drawer__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+    }
+    .drawer__foot {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border, #214B57);
+      background: var(--surface-alt, #0E2A34);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .directory-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Shift</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <div id="load-error" class="alert alert-error" hidden></div>
+    <div id="msg" hidden></div>
+
+    <!-- Header & Aksi -->
+    <header class="shift-header">
+      <div>
+        <h1 id="page-title" style="margin-bottom: 0.25rem;">Shift</h1>
+        <p class="muted small" style="margin: 0;">Jam kerja, istirahat, toleransi terlambat, dan hari kerja.</p>
+      </div>
+      <div class="shift-header__actions">
+        <button class="btn btn-ghost" type="button" id="seed-btn">Isi template jam kerja umum</button>
+        <button class="btn btn-primary" type="button" id="btn-open-shift-drawer">+ Tambah Shift</button>
+      </div>
+    </header>
+
+    <!-- Ringkasan & Weekly Matrix -->
+    <div class="matrix-grid" aria-label="Ringkasan shift dan matrik mingguan">
+      <div class="matrix-stats">
+        <div class="matrix-stat">
+          <div class="matrix-stat__label">Total Shift</div>
+          <div class="matrix-stat__val" id="stat-total-shifts">-</div>
+        </div>
+        <div class="matrix-stat">
+          <div class="matrix-stat__label">Shift Aktif</div>
+          <div class="matrix-stat__val" id="stat-active-shifts">-</div>
+        </div>
+      </div>
+
+      <div class="matrix-card">
+        <div class="matrix-card__head">
+          <h2 class="matrix-card__title">Matrik Cakupan Hari Kerja</h2>
+          <span class="muted small" id="matrix-summary">Sen–Min</span>
+        </div>
+        <div class="week-strip" id="weekly-matrix">
+          <div class="week-pill" data-day="1">Sen<span>0 shift</span></div>
+          <div class="week-pill" data-day="2">Sel<span>0 shift</span></div>
+          <div class="week-pill" data-day="3">Rab<span>0 shift</span></div>
+          <div class="week-pill" data-day="4">Kam<span>0 shift</span></div>
+          <div class="week-pill" data-day="5">Jum<span>0 shift</span></div>
+          <div class="week-pill" data-day="6">Sab<span>0 shift</span></div>
+          <div class="week-pill" data-day="7">Min<span>0 shift</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daftar Shift -->
+    <section class="card">
+      <div class="directory-head">
+        <div>
+          <h2 style="margin: 0; font-size: 1.05rem;">Daftar shift</h2>
+          <p class="muted small" id="list-status" style="margin: 0.2rem 0 0;">Memuat…</p>
+        </div>
+      </div>
+      <div id="shift-list"></div>
+    </section>
+  </div>
+
+  <!-- Slide-Over Drawer: Tambah / Edit Shift -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="shift-drawer" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 id="form-title">Tambah shift</h2>
+      <button type="button" class="drawer__close" id="btn-close-drawer" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="drawer__body">
+      <form id="shift-form" novalidate>
+        <input type="hidden" id="shift-id" />
+
+        <div class="shift-group-title">Identitas & Cakupan Cabang</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="name">Nama jam kerja</label>
+            <input id="name" type="text" placeholder="Mis. Shift Pagi" required maxlength="60" />
+            <span class="field-error" id="name-error" hidden></span>
+          </div>
+          <div class="field">
+            <label for="code">Kode (opsional)</label>
+            <input id="code" type="text" placeholder="PAGI-01" maxlength="20" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="branch">Cabang (opsional)</label>
+          <select id="branch"><option value="">Semua cabang</option></select>
+        </div>
+
+        <div class="shift-group-title">Jadwal Waktu, Istirahat & Toleransi</div>
+
+        <div class="shift-time-box">
+          <div class="grid-2">
+            <div class="field">
+              <label for="start-time">Jam mulai</label>
+              <input id="start-time" type="time" required />
+              <span class="field-error" id="start-time-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="end-time">Jam selesai</label>
+              <input id="end-time" type="time" required />
+              <span class="field-error" id="end-time-error" hidden></span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="break-minutes">Istirahat (menit)</label>
+              <input id="break-minutes" type="number" min="0" max="240" value="60" />
+            </div>
+            <div class="field">
+              <label for="late-tolerance">Toleransi terlambat (menit)</label>
+              <input id="late-tolerance" type="number" min="0" max="120" value="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="shift-group-title">Hari Kerja & Status</div>
+
+        <div class="field">
+          <label>Hari kerja</label>
+          <div class="chip-group">
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="1" checked /><span>Sen</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="2" checked /><span>Sel</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="3" checked /><span>Rab</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="4" checked /><span>Kam</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="5" checked /><span>Jum</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="6" /><span>Sab</span></label>
+            <label class="chip-toggle"><input type="checkbox" name="work-day" value="7" /><span>Min</span></label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="shift-toggle-card">
+            <label class="toggle" style="margin: 0;">
+              <input type="checkbox" id="default" />
+              <span class="toggle-track"></span>
+              <span class="toggle-label">Jadikan default</span>
+            </label>
+          </div>
+          <div class="shift-toggle-card">
+            <label class="toggle" style="margin: 0;">
+              <input type="checkbox" id="active" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-label">Aktif</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="drawer__foot">
+      <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>Batal</button>
+      <button class="btn btn-ghost" type="button" id="btn-dismiss-drawer">Tutup</button>
+      <button class="btn btn-primary" id="submit" type="submit" form="shift-form">Simpan shift</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/shifts.js"></script>
+  <script>
+    (function () {
+      const drawer = document.getElementById('shift-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const openBtn = document.getElementById('btn-open-shift-drawer');
+      const closeBtn = document.getElementById('btn-close-drawer');
+      const dismissBtn = document.getElementById('btn-dismiss-drawer');
+      const cancelEditBtn = document.getElementById('cancel-edit');
+      const listEl = document.getElementById('shift-list');
+
+      const DAY_LABELS = [
+        { code: '1', short: 'Sen', patterns: /\bsen(in)?\b/i },
+        { code: '2', short: 'Sel', patterns: /\bsel(asa)?\b/i },
+        { code: '3', short: 'Rab', patterns: /\brab(u)?\b/i },
+        { code: '4', short: 'Kam', patterns: /\bkam(is)?\b/i },
+        { code: '5', short: 'Jum', patterns: /\bjum('?at)?\b/i },
+        { code: '6', short: 'Sab', patterns: /\bsab(tu)?\b/i },
+        { code: '7', short: 'Min', patterns: /\bmin(ggu)?\b/i }
+      ];
+
+      function openDrawer() {
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        if (cancelEditBtn && !cancelEditBtn.hidden) {
+          cancelEditBtn.click();
+        }
+      }
+
+      openBtn?.addEventListener('click', () => {
+        if (cancelEditBtn && !cancelEditBtn.hidden) cancelEditBtn.click();
+        openDrawer();
+        setTimeout(() => document.getElementById('name')?.focus(), 150);
+      });
+
+      closeBtn?.addEventListener('click', closeDrawer);
+      dismissBtn?.addEventListener('click', closeDrawer);
+      backdrop?.addEventListener('click', closeDrawer);
+
+      if (cancelEditBtn) {
+        const observer = new MutationObserver(() => {
+          if (!cancelEditBtn.hidden) {
+            dismissBtn.hidden = true;
+            openDrawer();
+          } else {
+            dismissBtn.hidden = false;
+          }
+        });
+        observer.observe(cancelEditBtn, { attributes: true, attributeFilter: ['hidden'] });
+      }
+
+      function syncShiftMatrix() {
+        if (!listEl) return;
+        const items = listEl.querySelectorAll('article, .card, .shift-item, tr');
+        let total = 0;
+        let active = 0;
+        const counts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0 };
+
+        items.forEach((node) => {
+          const text = node.textContent || '';
+          const hasTime = /\b\d{1,2}:\d{2}\b/.test(text);
+          if (!hasTime && !node.querySelector('button')) return;
+
+          total += 1;
+          const isInactive = /nonaktif|tidak aktif|inactive/i.test(text);
+          if (!isInactive) active += 1;
+
+          const matchedDays = DAY_LABELS.filter((d) => d.patterns.test(text));
+          matchedDays.forEach((d) => {
+            counts[d.code] += 1;
+          });
+
+          if (!node.dataset.shiftEnhanced && matchedDays.length > 0) {
+            node.dataset.shiftEnhanced = 'true';
+            const activeCodes = new Set(matchedDays.map((d) => d.code));
+            const meta = document.createElement('div');
+            meta.className = 'shift-card-meta';
+
+            const tagsWrap = document.createElement('div');
+            tagsWrap.className = 'shift-days-mini';
+            DAY_LABELS.forEach((d) => {
+              const tag = document.createElement('span');
+              tag.className = 'shift-day-tag' + (activeCodes.has(d.code) ? ' is-on' : '');
+              tag.textContent = d.short;
+              tagsWrap.appendChild(tag);
+            });
+
+            const countLabel = document.createElement('span');
+            countLabel.textContent = `${matchedDays.length} hari/minggu`;
+
+            meta.appendChild(tagsWrap);
+            meta.appendChild(countLabel);
+            node.appendChild(meta);
+          }
+        });
+
+        const elTotal = document.getElementById('stat-total-shifts');
+        const elActive = document.getElementById('stat-active-shifts');
+        if (elTotal) elTotal.textContent = String(total);
+        if (elActive) elActive.textContent = String(active);
+
+        DAY_LABELS.forEach((d) => {
+          const pill = document.querySelector(`#weekly-matrix .week-pill[data-day="${d.code}"]`);
+          if (!pill) return;
+          const c = counts[d.code];
+          pill.classList.toggle('is-active', c > 0);
+          const sub = pill.querySelector('span');
+          if (sub) sub.textContent = `${c} shift`;
+        });
+      }
+
+      if (listEl) {
+        const listObserver = new MutationObserver(syncShiftMatrix);
+        listObserver.observe(listEl, { childList: true, subtree: true });
+        syncShiftMatrix();
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+      });
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

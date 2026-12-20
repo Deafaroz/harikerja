@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Cabang · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+
+  <style>
+    /* Header & Action Bar */
+    .studio-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Ringkasan Statistik Geofence */
+    .geo-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.875rem;
+      margin-bottom: 1.25rem;
+    }
+    .geo-stat {
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      background: var(--surface, #0D2732);
+      border: 1px solid var(--border, #214B57);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .geo-stat__label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted, #86B2B8);
+    }
+    .geo-stat__val {
+      margin-top: 0.25rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text, #D9F5F2);
+    }
+
+    /* Pengelompokan Form di Drawer */
+    .form-group-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #86B2B8);
+      margin: 1.25rem 0 0.75rem;
+      padding-bottom: 0.375rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+    .form-group-label:first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    .geo-box {
+      padding: 0.875rem;
+      border-radius: 10px;
+      background: var(--surface-alt, #0E2A34);
+      border: 1px solid var(--border, #214B57);
+      margin-bottom: 1rem;
+    }
+    .geo-box__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .geo-box__title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text, #D9F5F2);
+    }
+    .geo-box .field {
+      margin-bottom: 0;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 0.875rem;
+      border: 1px solid var(--border, #214B57);
+      border-radius: 10px;
+      background: var(--surface, #0D2732);
+    }
+
+    /* Enhancer Studio untuk Item di #branch-list */
+    .studio-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted, #86B2B8);
+    }
+    .studio-meter {
+      flex: 1 1 140px;
+      max-width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: #214B57;
+      overflow: hidden;
+    }
+    .studio-meter > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5CE1CF, #F0C98A);
+    }
+    .studio-map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent, #5CE1CF);
+      text-decoration: none;
+    }
+    .studio-map-link:hover {
+      text-decoration: none;
+    }
+
+    /* Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface, #0D2732);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+    .drawer__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+    .drawer__head h2 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+    .drawer__close {
+      background: transparent;
+      border: none;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-muted, #86B2B8);
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+    }
+    .drawer__close:hover {
+      background: var(--surface-alt, #0E2A34);
+    }
+    .drawer__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+    }
+    .drawer__foot {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border, #214B57);
+      background: var(--surface-alt, #0E2A34);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .directory-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border, #214B57);
+    }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Cabang</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <div id="load-error" class="alert alert-error" hidden></div>
+    <div id="msg" hidden></div>
+
+    <!-- Header Studio -->
+    <header class="studio-head">
+      <div>
+        <h1 id="page-title" style="margin-bottom: 0.25rem;">Cabang</h1>
+        <p class="muted small" style="margin: 0;">Minimal satu cabang aktif dengan titik lokasi. Cabang pertama otomatis jadi kantor pusat.</p>
+      </div>
+      <button class="btn btn-primary" type="button" id="btn-open-branch-drawer">
+        + Tambah Cabang
+      </button>
+    </header>
+
+    <!-- Ringkasan Geofence -->
+    <div class="geo-stats" aria-label="Ringkasan cabang dan geofence">
+      <div class="geo-stat">
+        <div class="geo-stat__label">Total Cabang</div>
+        <div class="geo-stat__val" id="stat-total-branches">-</div>
+      </div>
+      <div class="geo-stat">
+        <div class="geo-stat__label">Cabang Aktif</div>
+        <div class="geo-stat__val" id="stat-active-branches">-</div>
+      </div>
+      <div class="geo-stat">
+        <div class="geo-stat__label">Rata-rata Radius</div>
+        <div class="geo-stat__val" id="stat-avg-radius">-</div>
+      </div>
+    </div>
+
+    <!-- Daftar Cabang -->
+    <section class="card">
+      <div class="directory-head">
+        <div>
+          <h2 style="margin: 0; font-size: 1.05rem;">Studio Geofence & Daftar Cabang</h2>
+          <p class="muted small" id="list-status" style="margin: 0.2rem 0 0;">Memuat…</p>
+        </div>
+      </div>
+      <div id="branch-list"></div>
+    </section>
+  </div>
+
+  <!-- Slide-Over Drawer: Tambah / Edit Cabang -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="branch-drawer" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 id="form-title">Tambah cabang</h2>
+      <button type="button" class="drawer__close" id="btn-close-drawer" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="drawer__body">
+      <form id="branch-form" novalidate>
+        <input type="hidden" id="branch-id" />
+
+        <div class="form-group-label">Identitas & Alamat Cabang</div>
+
+        <div class="field">
+          <label for="name">Nama cabang</label>
+          <input id="name" name="name" type="text" placeholder="Mis. Kantor Pusat Jakarta" required maxlength="80" />
+          <span class="field-error" id="name-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label for="address">Alamat</label>
+          <textarea id="address" name="address" rows="2" placeholder="Alamat lengkap lokasi cabang" maxlength="500"></textarea>
+          <span class="field-error" id="address-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label for="timezone">Zona waktu</label>
+          <select id="timezone" name="timezone">
+            <option value="Asia/Jakarta">WIB · Asia/Jakarta</option>
+            <option value="Asia/Makassar">WITA · Asia/Makassar</option>
+            <option value="Asia/Jayapura">WIT · Asia/Jayapura</option>
+          </select>
+        </div>
+
+        <div class="form-group-label">Titik Koordinat & Radius Absensi</div>
+
+        <div class="geo-box">
+          <div class="geo-box__top">
+            <span class="geo-box__title">Koordinat GPS</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="locate-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: -2px;">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+              </svg>
+              Ambil lokasi saya
+            </button>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="latitude">Lintang (latitude)</label>
+              <input id="latitude" name="latitude" type="number" step="0.000001" inputmode="decimal" placeholder="-6.200000" />
+              <span class="field-error" id="latitude-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="longitude">Bujur (longitude)</label>
+              <input id="longitude" name="longitude" type="number" step="0.000001" inputmode="decimal" placeholder="106.816666" />
+              <span class="field-error" id="longitude-error" hidden></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="radius">Radius absen (meter)</label>
+          <div class="slider-row">
+            <input id="radius" name="radius" type="range" min="10" max="5000" step="10" value="100" />
+            <span class="slider-value" id="radius-value">100 m</span>
+          </div>
+          <span class="field-error" id="radius-error" hidden></span>
+        </div>
+
+        <div class="form-group-label">Status & Klasifikasi</div>
+
+        <div class="grid-2">
+          <div class="toggle-card">
+            <label class="toggle" style="margin: 0;">
+              <input type="checkbox" id="head-office" />
+              <span class="toggle-track"></span>
+              <span class="toggle-label">Kantor pusat</span>
+            </label>
+          </div>
+          <div class="toggle-card">
+            <label class="toggle" style="margin: 0;">
+              <input type="checkbox" id="active" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-label">Aktif</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="drawer__foot">
+      <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>Batal</button>
+      <button class="btn btn-ghost" type="button" id="btn-dismiss-drawer">Tutup</button>
+      <button class="btn btn-primary" id="submit" type="submit" form="branch-form">Simpan cabang</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/branches.js"></script>
+  <script>
+    (function () {
+      const drawer = document.getElementById('branch-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const openBtn = document.getElementById('btn-open-branch-drawer');
+      const closeBtn = document.getElementById('btn-close-drawer');
+      const dismissBtn = document.getElementById('btn-dismiss-drawer');
+      const cancelEditBtn = document.getElementById('cancel-edit');
+      const listEl = document.getElementById('branch-list');
+
+      function openDrawer() {
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        if (cancelEditBtn && !cancelEditBtn.hidden) {
+          cancelEditBtn.click();
+        }
+      }
+
+      openBtn?.addEventListener('click', () => {
+        if (cancelEditBtn && !cancelEditBtn.hidden) cancelEditBtn.click();
+        openDrawer();
+        setTimeout(() => document.getElementById('name')?.focus(), 150);
+      });
+
+      closeBtn?.addEventListener('click', closeDrawer);
+      dismissBtn?.addEventListener('click', closeDrawer);
+      backdrop?.addEventListener('click', closeDrawer);
+
+      if (cancelEditBtn) {
+        const observer = new MutationObserver(() => {
+          if (!cancelEditBtn.hidden) {
+            dismissBtn.hidden = true;
+            openDrawer();
+          } else {
+            dismissBtn.hidden = false;
+          }
+        });
+        observer.observe(cancelEditBtn, { attributes: true, attributeFilter: ['hidden'] });
+      }
+
+      // Sinkronisasi metrik studio & tautan Maps saat #branch-list diperbarui oleh branches.js
+      function syncStudioMeta() {
+        if (!listEl) return;
+        const items = listEl.querySelectorAll('article, .card, .branch-item, tr');
+        let total = 0;
+        let active = 0;
+        let radiusSum = 0;
+        let radiusCount = 0;
+
+        items.forEach((node) => {
+          const text = node.textContent || '';
+          const coordMatch = text.match(/(-?\d+\.\d{2,})\s*,\s*(-?\d+\.\d{2,})/);
+          const radiusMatch = text.match(/(\d+)\s*m\b/i);
+
+          if (!coordMatch && !radiusMatch && !node.querySelector('button')) return;
+          total += 1;
+
+          const isInactive = /nonaktif|tidak aktif|inactive/i.test(text);
+          if (!isInactive) active += 1;
+
+          const radiusVal = radiusMatch ? Number(radiusMatch[1]) : 0;
+          if (radiusVal > 0) {
+            radiusSum += radiusVal;
+            radiusCount += 1;
+          }
+
+          if (!node.dataset.studioEnhanced) {
+            node.dataset.studioEnhanced = 'true';
+            const meta = document.createElement('div');
+            meta.className = 'studio-meta';
+
+            if (radiusVal > 0) {
+              const pct = Math.min(100, Math.max(6, Math.round((radiusVal / 5000) * 100)));
+              const meter = document.createElement('div');
+              meter.className = 'studio-meter';
+              meter.title = `Skala radius ${radiusVal} m dari maks. 5000 m`;
+              meter.innerHTML = `<span style="width:${pct}%"></span>`;
+              meta.appendChild(meter);
+            }
+
+            if (coordMatch) {
+              const lat = coordMatch[1];
+              const lng = coordMatch[2];
+              const mapLink = document.createElement('a');
+              mapLink.className = 'studio-map-link';
+              mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+              mapLink.target = '_blank';
+              mapLink.rel = 'noopener noreferrer';
+              mapLink.style.display = 'inline-flex';
+              mapLink.style.alignItems = 'center';
+              mapLink.style.gap = '4px';
+              mapLink.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Buka Maps ↗';
+              meta.appendChild(mapLink);
+            }
+
+            if (meta.childNodes.length > 0) {
+              node.appendChild(meta);
+            }
+          }
+        });
+
+        const elTotal = document.getElementById('stat-total-branches');
+        const elActive = document.getElementById('stat-active-branches');
+        const elAvg = document.getElementById('stat-avg-radius');
+
+        if (elTotal) elTotal.textContent = total > 0 ? String(total) : '0';
+        if (elActive) elActive.textContent = total > 0 ? String(active) : '0';
+        if (elAvg) {
+          elAvg.textContent = radiusCount > 0 ? `${Math.round(radiusSum / radiusCount)} m` : '0 m';
+        }
+      }
+
+      if (listEl) {
+        const listObserver = new MutationObserver(syncStudioMeta);
+        listObserver.observe(listEl, { childList: true, subtree: true });
+        syncStudioMeta();
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+      });
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

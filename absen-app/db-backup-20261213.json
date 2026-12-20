@@ -1,0 +1,11 @@
+{
+  "_note": "Cadangan data PT Mookak Indonesia (perusahaan uji) sebelum dihapus pada 2026-12-13.",
+  "companies": [{"id":"9d86a04d-05bf-433b-95aa-945a99251e90","name":"PT Mookak Indonesia","slug":"pt-mookak-indonesia","status":"trial","billing_email":"faisal@mookak.com","timezone":"Asia/Jakarta","currency":"IDR"}],
+  "auth_users": [{"id":"766de8ca-fd99-4ee9-be7f-95097ad07d3b","email":"faisal@mookak.com"}],
+  "employees": [
+    {"id":"72d84941-fa48-499f-b040-499328df9990","full_name":"Faisal Rahmansyah","email":"faisal@mookak.com","role":"supervisor","is_attendee":false},
+    {"id":"18333b2e-ac46-43cc-af25-a97e92a282ab","full_name":"Uchii fairuz","email":"fairuz@mookak.com","role":"employee","is_attendee":true}
+  ],
+  "branches": [{"id":"01f795b0-ffbd-4158-abf5-85f47ce43864","name":"MOOKAK - Bintaro","latitude":-6.2729283,"longitude":106.7409867,"geofence_radius_m":100}],
+  "counts": {"attendance_days":1,"attendance_events":1,"shifts":4,"attendance_policies":2,"subscriptions":1,"employee_invites":2,"webauthn_credentials":1,"webauthn_challenges":5,"audit_log":7,"departments":2}
+}

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071A21">
+    <title>Jadwal Harian — Minimalist Timeline</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HariKerja">
+    <link rel="apple-touch-icon" href="/assets/img/icon.svg">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/assets/css/app.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/tailwind-local.css" />
+    <style>
+        body {
+            background-color: #0E2A34;
+            color: #D9F5F2;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #214B57;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7C9FA5;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER BERSIH                                                         -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-[10px] z-30 mt-4 border-b" style="background:#0A1F26;border-bottom:1px solid #2A5C68">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Judul & Subjudul -->
+            <div class="flex items-center gap-3">
+                <a href="/pages/setup/dashboard.html" class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                </a>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl text-white tracking-tight leading-tight">Jadwal Harian</h1>
+                    <p id="header-subtitle" class="text-xs text-[#8FB6BA] hidden sm:block">Kelola waktu dan prioritas harian Anda dengan tenang</p>
+                </div>
+            </div>
+
+            <!-- Aksi Kanan: Tombol Hari Ini & Tambah Jadwal -->
+            <div class="flex items-center gap-3">
+                <button onclick="goToToday()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium transition shadow-2xs">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-500"></i>
+                    <span>Hari Ini</span>
+                </button>
+
+                <button onclick="openScheduleModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Jadwal</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT                                                          -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        
+        <!-- NAVIGASI TANGGAL HORIZONTAL (MINGGUAN) -->
+        <section aria-label="Navigasi Tanggal Mingguan" class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3 sm:p-4">
+            <div class="flex items-center justify-between px-1 pb-3 mb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span id="week-range-label" class="font-display font-bold text-sm sm:text-base text-slate-900">Desember 2026</span>
+                    <span id="today-badge-indicator" class="hidden text-[11px] font-semibold px-2 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200/60">Minggu Ini</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="shiftWeek(-7)" title="Minggu Sebelumnya" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="shiftWeek(7)" title="Minggu Berikutnya" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid 7 Hari -->
+            <div id="week-days-container" class="grid grid-cols-7 gap-2 sm:gap-3">
+                <!-- Dirender via JS -->
+            </div>
+        </section>
+
+        <!-- GRID UTAMA: TIMELINE VERTIKAL (KIRI) & SIDEBAR KAPASITAS (KANAN) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- AREA UTAMA: GARIS WAKTU VERTIKAL (8 KOLOM) -->
+            <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-7">
+                <!-- Header Tanggal Aktif & Filter Kategori -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+                    <div>
+                        <h2 id="active-date-heading" class="font-display font-bold text-lg sm:text-xl text-slate-900">Sabtu, 12 Desember 2026</h2>
+                        <p id="active-date-subheading" class="text-xs text-slate-500 mt-1">Memuat agenda...</p>
+                    </div>
+
+                    <!-- Filter Kategori Ringkas -->
+                    <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        <!-- Dirender via JS -->
+                    </div>
+                </div>
+
+                <!-- Kontainer Timeline -->
+                <div id="timeline-container">
+                    <!-- Dirender via JS -->
+                </div>
+            </section>
+
+            <!-- SIDEBAR KANAN: KAPASITAS HARIAN & QUICK NOTES (4 KOLOM) -->
+            <aside class="lg:col-span-4 space-y-6">
+                
+                <!-- Panel 1: Ringkasan Kapasitas Harian -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                            <i data-lucide="gauge" class="w-4 h-4 text-brand-600"></i>
+                            <span>Kapasitas Harian</span>
+                        </h3>
+                        <span class="text-[11px] font-medium text-slate-400">Target 8j / hari</span>
+                    </div>
+
+                    <!-- Metrik Waktu -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+                            <span class="text-[11px] font-medium text-slate-500 block">Total Terjadwal</span>
+                            <span id="stat-scheduled-hours" class="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1 block">0j 0m</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-brand-50/60 border border-brand-100">
+                            <span class="text-[11px] font-medium text-brand-700 block">Sisa Waktu Luang</span>
+                            <span id="stat-free-hours" class="font-display text-lg sm:text-xl font-bold text-brand-700 mt-1 block">8j 0m</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Penyelesaian Agenda -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-medium text-slate-600">Penyelesaian Agenda</span>
+                            <span id="stat-completion-text" class="font-bold text-slate-900">0% (0/0)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="stat-completion-bar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="stat-capacity-hint" class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                            Beban kerja hari ini masih sangat ringan.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Catatan Cepat Harian (Quick Notes) -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                            <i data-lucide="notebook-pen" class="w-4 h-4 text-brand-600"></i>
+                            <span>Catatan Cepat Harian</span>
+                        </h3>
+                        <span id="notes-save-status" class="text-[11px] text-slate-400">Tersimpan otomatis</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Tulis poin penting, pengingat mendadak, atau evaluasi untuk tanggal terpilih.</p>
+                    <textarea 
+                        id="quick-notes-input" 
+                        rows="5" 
+                        oninput="handleQuickNotesChange(this.value)"
+                        placeholder="Ketik catatan singkat untuk hari ini..."
+                        class="w-full p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition resize-none leading-relaxed"
+                    ></textarea>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL FORM TAMBAH / EDIT JADWAL                                       -->
+    <!-- ===================================================================== -->
+    <div id="schedule-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="font-display font-bold text-base text-slate-900">Tambah Jadwal Baru</h3>
+                <button onclick="closeScheduleModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="schedule-form" onsubmit="handleSaveSchedule(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Judul Agenda <span class="text-rose-500">*</span></label>
+                    <input type="text" id="form-title" required placeholder="Contoh: Rapat Evaluasi Sprint Mingguan" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Tanggal <span class="text-rose-500">*</span></label>
+                        <input type="date" id="form-date" required class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Kategori</label>
+                        <select id="form-category" class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                            <option value="Rapat">Rapat</option>
+                            <option value="Fokus Kerja">Fokus Kerja</option>
+                            <option value="Pribadi">Pribadi</option>
+                            <option value="Mendesak">Mendesak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Waktu Mulai <span class="text-rose-500">*</span></label>
+                        <input type="time" id="form-start" required class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">Waktu Selesai <span class="text-rose-500">*</span></label>
+                        <input type="time" id="form-end" required class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Lokasi / Tautan Meeting</label>
+                    <div class="relative">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="form-location" placeholder="Google Meet, Zoom, atau Ruang Rapat Lt. 2" class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Deskripsi / Catatan Singkat</label>
+                    <textarea id="form-notes" rows="2" placeholder="Tambahkan detail pembahasan atau persiapan..." class="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI HAPUS (Pengganti confirm() bawaan browser)           -->
+    <!-- ===================================================================== -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-6 fade-in">
+            <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900">Hapus Jadwal Ini?</h3>
+            <p id="delete-modal-desc" class="text-xs text-slate-500 mt-2 leading-relaxed">Agenda yang dihapus tidak dapat dikembalikan.</p>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION                                                    -->
+    <!-- ===================================================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-all">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-msg">Tersimpan</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT STATE, STORAGE & RENDERING ENGINE                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Konstanta Kunci LocalStorage
+        const STORAGE_KEY_SCHEDULES = 'minimalist_timeline_schedules_v1';
+        const STORAGE_KEY_NOTES = 'minimalist_timeline_notes_v1';
+
+        // Tanggal Referensi Hari Ini (Sabtu, 12 Desember 2026)
+        const TODAY_STR = '2026-12-12';
+
+        // Helper Format Tanggal YYYY-MM-DD (Lokal)
+        function toDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Helper Tambah/Kurang Hari dari String YYYY-MM-DD
+        function addDays(dateStr, days) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + days);
+            return toDateStr(dt);
+        }
+
+        // Helper Dapatkan Hari Senin dari Minggu yang Memuat dateStr
+        function getMondayOfWeek(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const day = dt.getDay(); // 0 = Minggu, 1 = Senin, ...
+            const diff = day === 0 ? -6 : 1 - day;
+            dt.setDate(dt.getDate() + diff);
+            return toDateStr(dt);
+        }
+
+        // Format Tanggal Lengkap Bahasa Indonesia
+        const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const NAMA_HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        function formatFullDateID(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `${NAMA_HARI[dt.getDay()]}, ${d} ${NAMA_BULAN[m - 1]} ${y}`;
+        }
+
+        // Data Awal Bawaan (Jika LocalStorage masih kosong)
+        function getInitialSchedules() {
+            return [
+                {
+                    id: 'sch-101',
+                    title: 'Morning Sync & Review Prioritas Mingguan',
+                    date: TODAY_STR,
+                    startTime: '08:30',
+                    endTime: '09:15',
+                    category: 'Rapat',
+                    location: 'Google Meet • meet.google.com/sync-pagi',
+                    notes: 'Menyelaraskan target penyelesaian fitur utama bersama tim produk dan engineering.',
+                    completed: true
+                },
+                {
+                    id: 'sch-102',
+                    title: 'Deep Work: Penyusunan Arsitektur UI & Komponen',
+                    date: TODAY_STR,
+                    startTime: '09:30',
+                    endTime: '12:00',
+                    category: 'Fokus Kerja',
+                    location: 'Mode Fokus (Notifikasi Dijeda)',
+                    notes: 'Membangun struktur layout bersih dan memastikan konsistensi tipografi serta jarak antar elemen.',
+                    completed: false
+                },
+                {
+                    id: 'sch-103',
+                    title: 'Istirahat Siang & Jalan Santai',
+                    date: TODAY_STR,
+                    startTime: '12:00',
+                    endTime: '13:00',
+                    category: 'Pribadi',
+                    location: 'Taman Kota / Area Santai',
+                    notes: 'Menjauh sejenak dari layar monitor untuk menyegarkan pikiran.',
+                    completed: false
+                },
+                {
+                    id: 'sch-104',
+                    title: 'Eskalasi & Perbaikan Bug Kritis Rilis v2.4',
+                    date: TODAY_STR,
+                    startTime: '14:00',
+                    endTime: '15:30',
+                    category: 'Mendesak',
+                    location: 'Zoom War Room • Ruang Teknis',
+                    notes: 'Verifikasi patch keamanan sebelum jadwal deployment sore ini.',
+                    completed: false
+                },
+                {
+                    id: 'sch-105',
+                    title: 'Evaluasi Akhir Pekan & Perencanaan Senin',
+                    date: TODAY_STR,
+                    startTime: '16:30',
+                    endTime: '17:15',
+                    category: 'Fokus Kerja',
+                    location: 'Meja Kerja Utama',
+                    notes: 'Merapikan catatan harian dan menyiapkan daftar tugas untuk hari Senin.',
+                    completed: false
+                },
+                // Jadwal Hari Lain di Minggu yang Sama
+                {
+                    id: 'sch-106',
+                    title: 'Kickoff Sprint & Pembagian Tugas',
+                    date: addDays(TODAY_STR, -5), // Senin
+                    startTime: '09:00',
+                    endTime: '10:30',
+                    category: 'Rapat',
+                    location: 'Ruang Rapat Lantai 3',
+                    notes: 'Menentukan deliverable utama selama satu minggu ke depan.',
+                    completed: true
+                },
+                {
+                    id: 'sch-107',
+                    title: 'Design Critique Bersama Tim UX',
+                    date: addDays(TODAY_STR, -2), // Kamis
+                    startTime: '10:00',
+                    endTime: '11:30',
+                    category: 'Rapat',
+                    location: 'Figma Live Session',
+                    notes: 'Review alur navigasi jadwal dan responsivitas perangkat mobile.',
+                    completed: true
+                },
+                {
+                    id: 'sch-108',
+                    title: 'Demo Produk & Retrospective',
+                    date: addDays(TODAY_STR, -1), // Jumat
+                    startTime: '15:00',
+                    endTime: '16:30',
+                    category: 'Rapat',
+                    location: 'Google Meet All-Hands',
+                    notes: 'Presentasi progres mingguan kepada seluruh stakeholder.',
+                    completed: true
+                },
+                {
+                    id: 'sch-109',
+                    title: 'Olahraga Pagi & Waktu Keluarga',
+                    date: addDays(TODAY_STR, 1), // Minggu
+                    startTime: '07:30',
+                    endTime: '09:30',
+                    category: 'Pribadi',
+                    location: 'Bintaro Loop',
+                    notes: 'Lari pagi ringan dan sarapan bersama.',
+                    completed: false
+                }
+            ];
+        }
+
+        // State Aplikasi
+        let schedules = [];
+        let quickNotesMap = {};
+        let selectedDate = TODAY_STR;
+        let currentWeekStart = getMondayOfWeek(TODAY_STR);
+        let activeCategoryFilter = 'Semua';
+        let pendingDeleteId = null;
+
+        // Muat Data dari LocalStorage
+        function loadStateFromStorage() {
+            try {
+                const savedSchedules = localStorage.getItem(STORAGE_KEY_SCHEDULES);
+                schedules = savedSchedules ? JSON.parse(savedSchedules) : getInitialSchedules();
+                if (!savedSchedules) saveSchedulesToStorage();
+
+                const savedNotes = localStorage.getItem(STORAGE_KEY_NOTES);
+                quickNotesMap = savedNotes ? JSON.parse(savedNotes) : {
+                    [TODAY_STR]: "• Pastikan link presentasi sudah dibagikan 15 menit sebelum sesi.\n• Sisakan 30 menit di sore hari untuk membalas email penting."
+                };
+            } catch (err) {
+                schedules = getInitialSchedules();
+                quickNotesMap = {};
+            }
+        }
+
+        function saveSchedulesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SCHEDULES, JSON.stringify(schedules));
+            } catch (e) {}
+        }
+
+        function saveNotesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(quickNotesMap));
+            } catch (e) {}
+        }
+
+        // Konfigurasi Warna Pastel Kategori
+        function getCategoryBadgeStyle(category) {
+            const styles = {
+                'Rapat': {
+                    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+                    dot: 'bg-indigo-500'
+                },
+                'Fokus Kerja': {
+                    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                    dot: 'bg-emerald-500'
+                },
+                'Pribadi': {
+                    badge: 'bg-sky-50 text-sky-700 border-sky-200/80',
+                    dot: 'bg-sky-500'
+                },
+                'Mendesak': {
+                    badge: 'bg-rose-50 text-rose-700 border-rose-200/80',
+                    dot: 'bg-rose-500'
+                }
+            };
+            return styles[category] || {
+                badge: 'bg-slate-100 text-slate-700 border-slate-200',
+                dot: 'bg-slate-500'
+            };
+        }
+
+        // Hitung Durasi dalam Menit dari HH:MM
+        function calcDurationMinutes(start, end) {
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            const diff = (eh * 60 + em) - (sh * 60 + sm);
+            return diff > 0 ? diff : 0;
+        }
+
+        function formatMinutesToText(totalMins) {
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            if (h === 0) return `${m}m`;
+            if (m === 0) return `${h}j`;
+            return `${h}j ${m}m`;
+        }
+
+        // =====================================================================
+        // RENDER UTAMA
+        // =====================================================================
+        function renderAll() {
+            renderWeekNavigation();
+            renderCategoryFilterBar();
+            renderTimelineArea();
+            renderRightSidebar();
+            lucide.createIcons();
+        }
+
+        // 1. Render Navigasi Tanggal Horizontal Mingguan
+        function renderWeekNavigation() {
+            const container = document.getElementById('week-days-container');
+            const rangeLabel = document.getElementById('week-range-label');
+            const todayBadge = document.getElementById('today-badge-indicator');
+
+            const weekEnd = addDays(currentWeekStart, 6);
+            const [sy, sm, sd] = currentWeekStart.split('-').map(Number);
+            const [ey, em, ed] = weekEnd.split('-').map(Number);
+
+            if (sm === em) {
+                rangeLabel.textContent = `${sd} – ${ed} ${NAMA_BULAN[sm - 1]} ${sy}`;
+            } else {
+                rangeLabel.textContent = `${sd} ${NAMA_BULAN[sm - 1].slice(0,3)} – ${ed} ${NAMA_BULAN[em - 1].slice(0,3)} ${ey}`;
+            }
+
+            const isCurrentWeek = getMondayOfWeek(TODAY_STR) === currentWeekStart;
+            if (isCurrentWeek) {
+                todayBadge.classList.remove('hidden');
+            } else {
+                todayBadge.classList.add('hidden');
+            }
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const dateStr = addDays(currentWeekStart, i);
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                const dayShort = NAMA_HARI_SINGKAT[dt.getDay()];
+
+                const isSelected = dateStr === selectedDate;
+                const isToday = dateStr === TODAY_STR;
+                const daySchedules = schedules.filter(s => s.date === dateStr);
+                const count = daySchedules.length;
+
+                html += `
+                <button onclick="selectDate('${dateStr}')" class="group relative flex flex-col items-center py-3 sm:py-3 px-1 rounded-xl transition-all border ${
+                    isSelected 
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm' 
+                        : isToday 
+                            ? 'bg-brand-50/60 text-brand-900 border-brand-200 hover:bg-brand-50' 
+                            : 'bg-white text-slate-600 border-transparent hover:bg-slate-50 hover:border-slate-200/70'
+                }">
+                    <span class="text-[11px] font-medium ${isSelected ? 'text-slate-300' : isToday ? 'text-brand-600 font-semibold' : 'text-slate-400'}">
+                        ${dayShort}
+                    </span>
+                    <span class="font-display text-base sm:text-lg font-bold mt-1 ${isSelected ? 'text-white' : isToday ? 'text-brand-700' : 'text-slate-800'}">
+                        ${d}
+                    </span>
+
+                    <!-- Indikator Jumlah Agenda per Hari -->
+                    <div class="mt-2 flex items-center justify-center gap-1 h-3">
+                        ${count > 0 ? `
+                            <span class="text-[10px] font-semibold px-2 rounded-full leading-tight ${
+                                isSelected 
+                                    ? 'bg-brand-500 text-white' 
+                                    : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200/80'
+                            }">${count}</span>
+                        ` : `<span class="w-1 h-1 rounded-full bg-slate-200"></span>`}
+                    </div>
+
+                    ${isToday && !isSelected ? `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-600" title="Hari Ini"></span>` : ''}
+                </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        // 2. Render Filter Kategori
+        function renderCategoryFilterBar() {
+            const categories = ['Semua', 'Rapat', 'Fokus Kerja', 'Pribadi', 'Mendesak'];
+            const bar = document.getElementById('category-filter-bar');
+            bar.innerHTML = categories.map(cat => {
+                const isActive = activeCategoryFilter === cat;
+                return `
+                <button onclick="setCategoryFilter('${cat}')" class="px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition border ${
+                    isActive 
+                        ? 'bg-slate-900 text-white border-slate-900' 
+                        : 'bg-slate-50 text-slate-600 border-slate-200/70 hover:bg-slate-100'
+                }">
+                    ${cat}
+                </button>
+                `;
+            }).join('');
+        }
+
+        // 3. Render Area Utama: Garis Waktu Vertikal (Minimalist Timeline)
+        function renderTimelineArea() {
+            const heading = document.getElementById('active-date-heading');
+            const subheading = document.getElementById('active-date-subheading');
+            const container = document.getElementById('timeline-container');
+
+            const isToday = selectedDate === TODAY_STR;
+            heading.innerHTML = `${formatFullDateID(selectedDate)} ${isToday ? '<span class="ml-2 align-middle text-[11px] font-semibold px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Hari Ini</span>' : ''}`;
+
+            const dayItems = schedules
+                .filter(s => s.date === selectedDate)
+                .filter(s => activeCategoryFilter === 'Semua' || s.category === activeCategoryFilter)
+                .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+            const totalDayItems = schedules.filter(s => s.date === selectedDate).length;
+            subheading.textContent = totalDayItems === 0 
+                ? 'Belum ada agenda terjadwal untuk tanggal ini' 
+                : `Menampilkan ${dayItems.length} dari ${totalDayItems} agenda terjadwal`;
+
+            if (dayItems.length === 0) {
+                container.innerHTML = `
+                <div class="text-center py-14 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 fade-in">
+                    <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center mx-auto text-slate-400 mb-3">
+                        <i data-lucide="calendar-plus" class="w-5 h-5 text-brand-500"></i>
+                    </div>
+                    <h3 class="font-display font-semibold text-sm text-slate-800">Tidak ada jadwal ditemukan</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                        ${activeCategoryFilter !== 'Semua' ? `Tidak ada agenda kategori "${activeCategoryFilter}" pada tanggal ini.` : 'Hari ini masih kosong. Tambahkan agenda baru untuk mulai menyusun waktu Anda.'}
+                    </p>
+                    <button onclick="openScheduleModal()" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-xs">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Tambah Jadwal Sekarang</span>
+                    </button>
+                </div>
+                `;
+                return;
+            }
+
+            // Render Garis Waktu Vertikal Kronologis
+            container.innerHTML = `
+            <div class="relative pl-3 sm:pl-5 space-y-5 before:content-[''] before:absolute before:left-[17px] sm:before:left-[25px] before:top-3 before:bottom-3 before:w-[1.5px] before:bg-slate-200 fade-in">
+                ${dayItems.map((item, index) => {
+                    const catStyle = getCategoryBadgeStyle(item.category);
+                    const durationMins = calcDurationMinutes(item.startTime, item.endTime);
+                    const durationLabel = formatMinutesToText(durationMins);
+                    const isDone = item.completed;
+                    const isFirstActive = !isDone && dayItems.findIndex(x => !x.completed) === index && isToday;
+
+                    return `
+                    <div class="relative pl-7 sm:pl-9 group">
+                        <!-- Titik Simpul Timeline -->
+                        <span class="absolute left-0 top-5 w-3 h-3 rounded-full border-2 border-white shadow-xs transition-all ${
+                            isDone 
+                                ? 'bg-emerald-500' 
+                                : isFirstActive 
+                                    ? 'bg-brand-600 ring-4 ring-brand-100 scale-110' 
+                                    : 'bg-slate-400 group-hover:bg-brand-500'
+                        }"></span>
+
+                        <!-- Kartu Agenda -->
+                        <div class="rounded-2xl border p-4 sm:p-5 transition-all ${
+                            isDone 
+                                ? 'bg-slate-50/70 border-slate-200/70 opacity-80' 
+                                : isFirstActive 
+                                    ? 'bg-white border-brand-200 shadow-card ring-1 ring-brand-500/10' 
+                                    : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-card'
+                        }">
+                            <!-- Baris Atas: Waktu, Kategori & Tombol Aksi -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-semibold px-3 py-1 rounded-lg ${isDone ? 'bg-slate-200/70 text-slate-600' : 'bg-slate-100 text-slate-800'}">
+                                        ${item.startTime} – ${item.endTime}
+                                    </span>
+                                    <span class="text-xs text-slate-400 font-medium">(${durationLabel})</span>
+                                    ${isFirstActive ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-brand-600 text-white">Fokus Saat Ini</span>` : ''}
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <!-- Badge Kategori -->
+                                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium border ${catStyle.badge}">
+                                        <span class="w-1.5 h-1.5 rounded-full ${catStyle.dot}"></span>
+                                        ${item.category}
+                                    </span>
+
+                                    <!-- Tombol Edit & Hapus -->
+                                    <div class="flex items-center gap-1 ml-1">
+                                        <button onclick="openEditModal('${item.id}')" title="Edit Jadwal" class="p-2 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button onclick="openDeleteModal('${item.id}')" title="Hapus Jadwal" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Baris Tengah: Checkbox Selesai + Judul + Deskripsi -->
+                            <div class="flex items-start gap-3">
+                                <button onclick="toggleScheduleComplete('${item.id}')" title="${isDone ? 'Tandai Belum Selesai' : 'Tandai Selesai'}" class="mt-1 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                                    isDone 
+                                        ? 'bg-emerald-500 border-emerald-500 text-white' 
+                                        : 'border-slate-300 hover:border-brand-500 bg-white text-transparent'
+                                }">
+                                    <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                                </button>
+
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-display font-semibold text-base leading-snug transition ${
+                                        isDone ? 'line-through text-slate-400' : 'text-slate-900'
+                                    }">
+                                        ${item.title}
+                                    </h3>
+                                    ${item.notes ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${item.notes}</p>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Baris Bawah: Lokasi / Tautan Meeting & Status -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100 text-xs">
+                                <div class="flex items-center gap-2 text-slate-500 min-w-0">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span class="truncate">${item.location || 'Tidak ada lokasi spesifik'}</span>
+                                    ${item.location ? `
+                                        <button onclick="copyText('${item.location.replace(/'/g, "\\\\'") }')" title="Salin Lokasi/Link" class="ml-1 text-slate-400 hover:text-brand-600 transition shrink-0">
+                                            <i data-lucide="copy" class="w-3 h-3"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <button onclick="toggleScheduleComplete('${item.id}')" class="text-[11px] font-semibold px-3 py-1 rounded-lg transition ${
+                                    isDone 
+                                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' 
+                                        : 'bg-slate-100 text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                                }">
+                                    ${isDone ? 'Selesai ✓' : 'Tandai Selesai'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('')}
+            </div>
+            `;
+        }
+
+        // 4. Render Sidebar Kanan (Kapasitas Harian & Catatan Cepat)
+        function renderRightSidebar() {
+            const dayItems = schedules.filter(s => s.date === selectedDate);
+            const totalCount = dayItems.length;
+            const completedCount = dayItems.filter(s => s.completed).length;
+
+            // Total menit terjadwal (kecuali kategori Pribadi jika ingin fokus jam kerja, atau hitung semua agenda)
+            const totalScheduledMins = dayItems.reduce((acc, item) => acc + calcDurationMinutes(item.startTime, item.endTime), 0);
+            const dailyCapacityMins = 8 * 60; // Target 8 jam produktif per hari
+            const freeMins = Math.max(0, dailyCapacityMins - totalScheduledMins);
+
+            document.getElementById('stat-scheduled-hours').textContent = formatMinutesToText(totalScheduledMins);
+            document.getElementById('stat-free-hours').textContent = formatMinutesToText(freeMins);
+
+            const completionPct = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+            document.getElementById('stat-completion-text').textContent = `${completionPct}% (${completedCount}/${totalCount})`;
+            document.getElementById('stat-completion-bar').style.width = `${completionPct}%`;
+
+            // Pesan dinamis kapasitas
+            const hintEl = document.getElementById('stat-capacity-hint');
+            if (totalScheduledMins === 0) {
+                hintEl.textContent = 'Belum ada jadwal terisi. Anda memiliki 8 jam penuh waktu luang.';
+            } else if (totalScheduledMins <= 240) {
+                hintEl.textContent = 'Kapasitas harian masih longgar, ideal untuk menambah sesi fokus kerja.';
+            } else if (totalScheduledMins <= 480) {
+                hintEl.textContent = 'Alokasi waktu seimbang. Pastikan tetap memberi jeda istirahat antar sesi.';
+            } else {
+                hintEl.textContent = 'Jadwal cukup padat melebihi 8 jam. Pertimbangkan menjadwal ulang agenda non-prioritas.';
+            }
+
+            // Sinkronkan isi Quick Notes untuk tanggal terpilih
+            const notesInput = document.getElementById('quick-notes-input');
+            notesInput.value = quickNotesMap[selectedDate] || '';
+        }
+
+        // =====================================================================
+        // INTERAKSI PENGGUNA
+        // =====================================================================
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            renderAll();
+        }
+
+        function shiftWeek(daysOffset) {
+            currentWeekStart = addDays(currentWeekStart, daysOffset);
+            selectedDate = addDays(selectedDate, daysOffset);
+            renderAll();
+        }
+
+        function goToToday() {
+            selectedDate = TODAY_STR;
+            currentWeekStart = getMondayOfWeek(TODAY_STR);
+            activeCategoryFilter = 'Semua';
+            renderAll();
+            showToast('Kembali ke jadwal hari ini');
+        }
+
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
+            renderAll();
+        }
+
+        function toggleScheduleComplete(id) {
+            const idx = schedules.findIndex(s => s.id === id);
+            if (idx !== -1) {
+                schedules[idx].completed = !schedules[idx].completed;
+                saveSchedulesToStorage();
+                renderAll();
+                showToast(schedules[idx].completed ? 'Agenda ditandai selesai' : 'Status selesai dibatalkan');
+            }
+        }
+
+        // Quick Notes Auto-Save
+        let notesSaveTimer;
+        function handleQuickNotesChange(val) {
+            const statusEl = document.getElementById('notes-save-status');
+            statusEl.textContent = 'Menyimpan...';
+            quickNotesMap[selectedDate] = val;
+            clearTimeout(notesSaveTimer);
+            notesSaveTimer = setTimeout(() => {
+                saveNotesToStorage();
+                statusEl.textContent = 'Tersimpan otomatis';
+            }, 400);
+        }
+
+        // =====================================================================
+        // MODAL TAMBAH & EDIT JADWAL
+        // =====================================================================
+        function openScheduleModal() {
+            document.getElementById('modal-title').textContent = 'Tambah Jadwal Baru';
+            document.getElementById('schedule-form').reset();
+            document.getElementById('form-id').value = '';
+            document.getElementById('form-date').value = selectedDate;
+            document.getElementById('form-start').value = '10:00';
+            document.getElementById('form-end').value = '11:00';
+            document.getElementById('form-category').value = 'Rapat';
+
+            const modal = document.getElementById('schedule-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function openEditModal(id) {
+            const item = schedules.find(s => s.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Jadwal';
+            document.getElementById('form-id').value = item.id;
+            document.getElementById('form-title').value = item.title;
+            document.getElementById('form-date').value = item.date;
+            document.getElementById('form-category').value = item.category;
+            document.getElementById('form-start').value = item.startTime;
+            document.getElementById('form-end').value = item.endTime;
+            document.getElementById('form-location').value = item.location || '';
+            document.getElementById('form-notes').value = item.notes || '';
+
+            const modal = document.getElementById('schedule-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeScheduleModal() {
+            const modal = document.getElementById('schedule-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleSaveSchedule(e) {
+            e.preventDefault();
+            const id = document.getElementById('form-id').value;
+            const title = document.getElementById('form-title').value.trim();
+            const date = document.getElementById('form-date').value;
+            const category = document.getElementById('form-category').value;
+            const startTime = document.getElementById('form-start').value;
+            const endTime = document.getElementById('form-end').value;
+            const location = document.getElementById('form-location').value.trim();
+            const notes = document.getElementById('form-notes').value.trim();
+
+            if (endTime <= startTime) {
+                showToast('Waktu selesai harus lebih akhir dari waktu mulai');
+                return;
+            }
+
+            if (id) {
+                // Update existing
+                const idx = schedules.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    schedules[idx] = {
+                        ...schedules[idx],
+                        title,
+                        date,
+                        category,
+                        startTime,
+                        endTime,
+                        location,
+                        notes
+                    };
+                }
+                showToast('Perubahan jadwal berhasil disimpan');
+            } else {
+                // Create new
+                const newItem = {
+                    id: 'sch-' + Date.now(),
+                    title,
+                    date,
+                    startTime,
+                    endTime,
+                    category,
+                    location,
+                    notes,
+                    completed: false
+                };
+                schedules.push(newItem);
+                showToast('Jadwal baru berhasil ditambahkan');
+            }
+
+            selectedDate = date;
+            currentWeekStart = getMondayOfWeek(date);
+            saveSchedulesToStorage();
+            closeScheduleModal();
+            renderAll();
+        }
+
+        // =====================================================================
+        // MODAL KONFIRMASI HAPUS
+        // =====================================================================
+        function openDeleteModal(id) {
+            const item = schedules.find(s => s.id === id);
+            if (!item) return;
+            pendingDeleteId = id;
+            document.getElementById('delete-modal-desc').textContent = `Anda akan menghapus agenda "${item.title}" (${item.startTime} – ${item.endTime}).`;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+            if (pendingDeleteId) {
+                schedules = schedules.filter(s => s.id !== pendingDeleteId);
+                saveSchedulesToStorage();
+                closeDeleteModal();
+                renderAll();
+                showToast('Jadwal telah dihapus');
+            }
+        });
+
+        // =====================================================================
+        // UTILITAS CLIPBOARD & TOAST
+        // =====================================================================
+        function copyText(text) {
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Lokasi / tautan berhasil disalin');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        // Inisialisasi Aplikasi
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            renderAll();
+        });
+    </script>
+
+    <script src="/assets/vendor/supabase-js.js"></script>
+    <script src="/assets/js/config.js"></script>
+    <script src="/assets/js/supabase.js"></script>
+    <script src="/assets/js/ui.js"></script>
+    <script src="/assets/js/rpc.js"></script>
+    <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+    <script src="/assets/js/guard.js"></script>
+    <script src="/assets/js/ui/nav.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            if (!window.Guard) return;
+            Guard.requireAuth({ roles: ["supervisor"] }).then(function (p) {
+                if (!p) return;
+                if (window.Nav) Nav.mount(p, { active: "/pages/setup/schedule.html" });
+            });
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+    </script>
+</body>
+</html>

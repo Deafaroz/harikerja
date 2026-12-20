@@ -1,0 +1,9 @@
+{
+  "name": "absen-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend HTML + JavaScript + CSS untuk absensi dan HR, langsung ke Supabase.",
+  "scripts": {
+    "start": "python3 -m http.server 3000"
+  }
+}

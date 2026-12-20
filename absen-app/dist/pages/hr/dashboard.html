@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Dashboard · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body class="hr-dash">
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/hr/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Memuat…</span>
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="form-msg" id="load-error" hidden></div>
+
+    <!-- Filter Cabang Cepat (Sticky Pill Bar) -->
+    <nav class="branch-pills" id="branch-pills" aria-label="Filter cabang">
+      <button type="button" class="bpill is-active" data-branch="all">Semua Cabang</button>
+    </nav>
+
+    <!-- Ringkasan Hari Ini -->
+    <section class="pcard">
+      <p class="dash__hello" id="today-line">Memuat…</p>
+      <h1 class="dash__title" id="page-title">Dashboard</h1>
+      <p class="hint" id="scope-line">Memuat…</p>
+      <div class="stat-grid" id="today-stats" style="margin-top: var(--space-3)"></div>
+    </section>
+
+    <!-- Perbandingan Cabang (Horizontal Stacked Bar Chart) -->
+    <section class="pcard" id="branch-compare-card">
+      <div class="pcard__head">
+        <div>
+          <h2>Kehadiran per cabang</h2>
+          <p class="hint">Ketuk baris cabang untuk menyaring data</p>
+        </div>
+        <button type="button" class="link-btn" id="btn-reset-branch" hidden>Reset ✕</button>
+      </div>
+
+      <div class="bchart-legend" aria-hidden="true">
+        <span><i class="dot is-ok"></i>Hadir</span>
+        <span><i class="dot is-late"></i>Terlambat</span>
+        <span><i class="dot is-leave"></i>Cuti/Izin</span>
+        <span><i class="dot is-miss"></i>Belum Absen</span>
+      </div>
+
+      <div class="branch-chart" id="branch-chart" role="list">
+        <!-- Diisi dinamis oleh hr-dashboard.js -->
+      </div>
+    </section>
+
+    <!-- Dua karyawan paling sering telat bulan ini -->
+    <section class="pcard" id="late-card" hidden>
+      <div class="pcard__head">
+        <div>
+          <h2>Paling sering telat</h2>
+          <p class="hint" id="late-line">Bulan ini · 2 teratas</p>
+        </div>
+      </div>
+      <div class="late-list" id="late-list"></div>
+    </section>
+
+    <!-- Persetujuan Menunggu -->
+    <section class="pcard">
+      <div class="pcard__head">
+        <h2>Menunggu persetujuan</h2>
+        <a class="link" href="/pages/hr/approvals.html">Semua</a>
+      </div>
+      <p class="hint" id="pending-line">Memuat…</p>
+      <div id="pending-list" style="margin-top: var(--space-3)"></div>
+    </section>
+
+    <!-- Radar anomali absensi -->
+    <section class="pcard" id="anomaly-card" hidden>
+      <div class="pcard__head">
+        <div>
+          <h2>Radar anomali</h2>
+          <p class="hint" id="anomaly-line">Memuat…</p>
+        </div>
+      </div>
+      <div class="anom-list" id="anomaly-list"></div>
+    </section>
+
+    <!-- Jadwal Divisi -->
+    <section class="pcard" id="schedule-card" hidden>
+      <div class="pcard__head">
+        <h2>Jadwal divisi</h2>
+        <a class="link" href="/pages/setup/employees.html">Atur</a>
+      </div>
+      <p class="hint" id="schedule-line">Memuat…</p>
+      <div id="schedule-list" style="margin-top: var(--space-3)"></div>
+    </section>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/hr-dashboard.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

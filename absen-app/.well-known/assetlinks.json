@@ -1,0 +1,19 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.harikerja.app",
+      "sha256_cert_fingerprints": [
+        "E0:B2:EF:89:1D:AE:D4:9A:ED:C6:13:4E:AC:5A:C5:D4:92:C3:D3:7A:13:D2:2E:3E:3F:30:EE:00:7C:5D:AC:9D"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "web",
+      "site": "https://harikerja.freebuff.site"
+    }
+  }
+]

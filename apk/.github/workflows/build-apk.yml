@@ -1,0 +1,63 @@
+name: Build APK HariKerja
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build APK debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pasang paket npm
+        run: npm install --no-audit --no-fund
+
+      - name: Pasang Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Siapkan Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Tambah platform Android
+        run: npx cap add android
+
+      - name: Salin berkas kustom (MainActivity, build.gradle, keystore)
+        run: |
+          cp templates/MainActivity.java android/app/src/main/java/com/harikerja/app/MainActivity.java
+          cp templates/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp templates/app-build.gradle android/app/build.gradle
+          cp templates/styles.xml android/app/src/main/res/values/styles.xml
+          cp keystore/harikerja.p12 android/app/keystore.p12
+
+      - name: Salin web ke proyek Android
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: harikerja-apk-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Import Karyawan · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Import Karyawan</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <div id="load-error" class="alert alert-error" hidden></div>
+    <div id="msg" hidden></div>
+
+    <header class="page-head">
+      <h1 id="page-title">Import karyawan massal</h1>
+      <p class="muted small">Unggah berkas CSV atau Excel. Periksa pratinjau, lalu import baris yang valid.</p>
+    </header>
+
+        <section class="card" style="margin-bottom: var(--space-4)">
+          <h2>Berkas</h2>
+          <div class="field">
+            <label for="file">Pilih berkas (.csv, .xlsx, .xls)</label>
+            <input id="file" type="file" accept=".csv,.xlsx,.xls" />
+            <span class="field-error" id="file-error" hidden></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" type="button" id="download-template">Unduh template CSV</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="download-example">Unduh contoh CSV</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="validate-btn">Periksa data</button>
+            <button class="btn btn-primary btn-sm" type="button" id="import-btn" disabled>Import yang valid</button>
+          </div>
+          <p class="muted small" style="margin-top:var(--space-3)">Kolom: nama (wajib), email (wajib), whatsapp, jabatan, peran, cabang, shift, divisi, ikut_absensi. Cabang/shift diisi nama yang sudah ada (kosong = otomatis).</p>
+        </section>
+
+        <section class="card">
+          <h2>Pratinjau</h2>
+          <p class="muted small" id="preview-status">Belum ada berkas.</p>
+          <div id="preview-wrap" style="overflow:auto"></div>
+          <div id="import-result" hidden></div>
+        </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/vendor/xlsx.full.min.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/download.js"></script>
+  <script src="/assets/js/pages/import-employees.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

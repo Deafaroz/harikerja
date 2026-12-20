@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Kalender · HariKerja</title>
+
+  <!-- Aset Stylesheet & Manifest Asli HariKerja -->
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+
+  <!-- Tipografi Modern (Inter & Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styling Modern & Self-Contained (Selaras dengan soft-theme.css HariKerja) -->
+  <style>
+    :root {
+      --hk-bg: var(--bg, #0E2A34);
+      --hk-surface: var(--surface, #0D2732);
+      --hk-surface-subtle: #0E2A34;
+      --hk-border: var(--border, #214B57);
+      --hk-border-hover: #214B57;
+      --hk-text: var(--text, #D9F5F2);
+      --hk-text-secondary: #D9F5F2;
+      --hk-muted: var(--muted, #86B2B8);
+      --hk-primary: var(--primary, #5CE1CF);
+      --hk-primary-hover: #9BF5E9;
+      --hk-primary-soft: #12363D;
+      --hk-primary-border: #2A6E70;
+      --hk-rose: #FDA769;
+      --hk-rose-soft: #3A2226;
+      --hk-rose-border: #3A2226;
+      --hk-amber: #c9891a;
+      --hk-amber-soft: #3A2D1C;
+      --hk-amber-border: #3A2D1C;
+      --hk-emerald: #9BF5E9;
+      --hk-emerald-soft: #12363D;
+      --hk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --hk-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      --hk-radius-lg: 16px;
+      --hk-radius-md: 12px;
+      --hk-radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--hk-bg);
+      color: var(--hk-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .dash {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar Asli HariKerja */
+    .dash__bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 64px;
+      padding: 0 clamp(1rem, 3vw, 2rem);
+      background: rgba(7, 26, 33, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hk-border);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--hk-text);
+    }
+
+    .logo__mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--hk-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(92, 225, 207, 0.28);
+      transition: background-color 0.15s ease;
+    }
+
+    .logo:hover .logo__mark {
+      background: var(--hk-primary-hover);
+    }
+
+    .logo__mark svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .logo__text {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+      color: var(--hk-text);
+    }
+
+    .dash__company {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--hk-muted);
+      background: var(--hk-surface-subtle);
+      border: 1px solid var(--hk-border);
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 50vw;
+    }
+
+    .dash__avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-text);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .dash__avatar:hover {
+      background: var(--hk-primary);
+      border-color: var(--hk-primary);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .cal-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem clamp(1rem, 3vw, 2rem) 3.5rem;
+      flex: 1;
+    }
+
+    /* Alerts & System Status */
+    #load-error:not([hidden]),
+    #msg:not([hidden]) {
+      padding: 0.85rem 1rem;
+      border-radius: var(--hk-radius-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+      border: 1px solid;
+    }
+
+    #load-error.alert-error {
+      background: var(--hk-rose-soft);
+      border-color: var(--hk-rose-border);
+      color: #F4A28E;
+    }
+
+    #msg {
+      background: var(--hk-primary-soft);
+      border-color: var(--hk-primary-border);
+      color: var(--hk-primary-hover);
+    }
+
+    /* Page Head + Top Action Controls */
+    .page-head-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .page-head-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .page-head {
+      margin: 0;
+    }
+
+    .page-head__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--hk-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+      letter-spacing: -0.025em;
+      color: var(--hk-text);
+      line-height: 1.2;
+    }
+
+    .page-head .muted.small {
+      margin: 0.3rem 0 0;
+      font-size: 0.875rem;
+      color: var(--hk-muted);
+    }
+
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      height: 40px;
+      padding: 0 1.1rem;
+      border-radius: var(--hk-radius-md);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--hk-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(92, 225, 207, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--hk-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--hk-surface);
+      color: var(--hk-text-secondary);
+      border-color: var(--hk-border);
+      box-shadow: var(--hk-shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      background: var(--hk-surface-subtle);
+      border-color: var(--hk-border-hover);
+      color: var(--hk-text);
+    }
+
+    /* Top Compact KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .kpi-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    .kpi-card {
+      background: var(--hk-surface);
+      border: 1px solid var(--hk-border);
+      border-radius: var(--hk-radius-md);
+      box-shadow: var(--hk-shadow-sm);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .kpi-card__label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--hk-muted);
+    }
+
+    .kpi-card__val {
+      display: block;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--hk-text);
+      line-height: 1.2;
+      margin-top: 0.2rem;
+    }
+
+    .kpi-card__val--rose { color: var(--hk-rose); }
+    .kpi-card__val--amber { color: var(--hk-amber); }
+    .kpi-card__val--indigo { color: var(--hk-primary); }
+
+    .kpi-card__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-card__icon--slate { background: #0E2A34; color: #86B2B8; }
+    .kpi-card__icon--rose { background: var(--hk-rose-soft); color: var(--hk-rose); }
+    .kpi-card__icon--amber { background: var(--hk-amber-soft); color: var(--hk-amber); }
+    .kpi-card__icon--indigo { background: var(--hk-primary-soft); color: var(--hk-primary); }
+
+    /* Main 2-Column Workspace (Interactive Calendar Grid + Agenda List) */
+    .cal-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .cal-workspace {
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr);
+      }
+      .agenda-sticky {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .card {
+      background: var(--hk-surface);
+      border: 1px solid var(--hk-border);
+      border-radius: var(--hk-radius-lg);
+      box-shadow: var(--hk-shadow-card);
+      padding: clamp(1.15rem, 2.2vw, 1.65rem);
+      margin: 0;
+    }
+
+    /* Calendar Toolbar */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #0E2A34;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .cal-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface);
+      color: var(--hk-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-icon-btn:hover {
+      background: var(--hk-surface-subtle);
+      border-color: var(--hk-border-hover);
+      color: var(--hk-text);
+    }
+
+    .cal-select {
+      height: 34px;
+      padding: 0 0.65rem;
+      border-radius: 9px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface);
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--hk-text);
+      cursor: pointer;
+    }
+
+    .cal-select:focus {
+      outline: none;
+      border-color: var(--hk-primary);
+    }
+
+    .cal-today-btn {
+      height: 34px;
+      padding: 0 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface-subtle);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--hk-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-today-btn:hover {
+      background: var(--hk-primary-soft);
+      border-color: var(--hk-primary-border);
+      color: var(--hk-primary);
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--hk-muted);
+    }
+
+    .cal-legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .cal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+
+    .cal-dot--rose { background: var(--hk-rose); }
+    .cal-dot--amber { background: var(--hk-amber); }
+
+    /* 7-Day Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.4rem;
+      margin-bottom: 0.45rem;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--hk-muted);
+      padding: 0.25rem 0;
+    }
+
+    .cal-weekday--sun {
+      color: var(--hk-rose);
+    }
+
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .cal-cell {
+      min-height: 84px;
+      padding: 0.45rem;
+      border-radius: var(--hk-radius-md);
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .cal-cell {
+        min-height: 64px;
+        padding: 0.32rem;
+      }
+    }
+
+    .cal-cell:hover {
+      border-color: var(--hk-primary);
+      background: var(--hk-surface-subtle);
+      transform: translateY(-1px);
+    }
+
+    .cal-cell--empty {
+      background: #0E2A34;
+      border-color: #0E2A34;
+      cursor: default;
+    }
+
+    .cal-cell--empty:hover {
+      transform: none;
+      border-color: #0E2A34;
+      background: #0E2A34;
+    }
+
+    .cal-cell--today {
+      border-color: var(--hk-primary);
+      background: var(--hk-primary-soft);
+    }
+
+    .cal-cell--holiday {
+      background: var(--hk-rose-soft);
+      border-color: var(--hk-rose-border);
+    }
+
+    .cal-cell--holiday:hover {
+      border-color: var(--hk-rose);
+    }
+
+    .cal-cell--joint {
+      background: var(--hk-amber-soft);
+      border-color: var(--hk-amber-border);
+    }
+
+    .cal-cell--joint:hover {
+      border-color: var(--hk-amber);
+    }
+
+    .cal-cell__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem;
+    }
+
+    .cal-cell__num {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--hk-text);
+    }
+
+    .cal-cell--sun .cal-cell__num,
+    .cal-cell--holiday .cal-cell__num {
+      color: var(--hk-rose);
+    }
+
+    .cal-cell--joint .cal-cell__num {
+      color: var(--hk-amber);
+    }
+
+    .cal-cell__today-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 5px;
+      background: var(--hk-primary);
+      color: #ffffff;
+    }
+
+    .cal-cell__events {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      margin-top: 0.25rem;
+    }
+
+    .cal-event-pill {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0.15rem 0.38rem;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-event-pill--national {
+      background: var(--hk-rose);
+      color: #ffffff;
+    }
+
+    .cal-event-pill--joint {
+      background: var(--hk-amber);
+      color: #ffffff;
+    }
+
+    .cal-cell__add-hint {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--hk-primary);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .cal-cell:hover .cal-cell__add-hint {
+      opacity: 1;
+    }
+
+    .cal-footer-hint {
+      margin: 0.85rem 0 0;
+      font-size: 0.75rem;
+      color: var(--hk-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Right Column: Holiday List (#hol-list) */
+    .agenda-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid #0E2A34;
+    }
+
+    .agenda-head h2 {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--hk-text);
+    }
+
+    #list-status {
+      margin: 0.25rem 0 0;
+      font-size: 0.78rem;
+      color: var(--hk-muted);
+    }
+
+    #hol-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    /* Styling kompatibel untuk item apa pun yang dirender calendar.js ke dalam #hol-list */
+    #hol-list > div,
+    #hol-list > article,
+    #hol-list > li,
+    #hol-list .row,
+    #hol-list .item {
+      padding: 0.85rem 1rem;
+      border-radius: var(--hk-radius-md);
+      background: var(--hk-surface-subtle);
+      border: 1px solid var(--hk-border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      font-size: 0.84rem;
+    }
+
+    #hol-list > div:hover,
+    #hol-list > article:hover,
+    #hol-list > li:hover {
+      background: #0D2732;
+      border-color: var(--hk-primary-border);
+    }
+
+    #hol-list button {
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* ===================================================================== */
+    /* SLIDE-OVER DRAWER (TETAP DI DOM SAAT TERTUTUP AGAR FORM SELALU AKTIF)  */
+    /* ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      width: 100%;
+      max-width: 460px;
+      background: var(--hk-surface);
+      border-left: 1px solid var(--hk-border);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+    }
+
+    .drawer-panel.is-open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .drawer-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid #0E2A34;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--hk-surface);
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--hk-text);
+    }
+
+    .drawer-header p {
+      margin: 0.15rem 0 0;
+      font-size: 0.76rem;
+      color: var(--hk-muted);
+    }
+
+    .drawer-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface-subtle);
+      color: var(--hk-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .drawer-close-btn:hover {
+      background: #0E2A34;
+      color: var(--hk-text);
+    }
+
+    /* Drawer Mode Tabs */
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding: 0.75rem 1.4rem;
+      background: var(--hk-surface-subtle);
+      border-bottom: 1px solid var(--hk-border);
+    }
+
+    .drawer-tab-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--hk-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .drawer-tab-btn.is-active {
+      background: var(--hk-surface);
+      color: var(--hk-primary);
+      border-color: var(--hk-border);
+      box-shadow: var(--hk-shadow-sm);
+    }
+
+    .drawer-body {
+      padding: 1.35rem 1.4rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .drawer-section {
+      background: var(--hk-surface);
+      border: 1px solid var(--hk-border);
+      border-radius: var(--hk-radius-md);
+      padding: 1.15rem;
+    }
+
+    .drawer-section--dimmed {
+      opacity: 0.92;
+    }
+
+    .drawer-section__title {
+      margin: 0 0 0.3rem;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--hk-text);
+    }
+
+    .drawer-section__desc {
+      margin: 0 0 1rem;
+      font-size: 0.78rem;
+      color: var(--hk-muted);
+      line-height: 1.45;
+    }
+
+    /* Form Controls inside Drawer */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    @media (min-width: 420px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.85rem;
+    }
+
+    .grid-2 .field {
+      margin-bottom: 0;
+    }
+
+    .field label:not(.toggle) {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--hk-text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="date"] {
+      width: 100%;
+      height: 40px;
+      padding: 0.5rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--hk-border);
+      background: var(--hk-surface);
+      color: var(--hk-text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--hk-primary);
+      box-shadow: 0 0 0 3px rgba(92, 225, 207, 0.14);
+    }
+
+    .field-error:not([hidden]) {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--hk-rose);
+    }
+
+    /* Toggle Switch Tile */
+    .toggle-tile {
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background: var(--hk-surface-subtle);
+      border: 1px solid var(--hk-border);
+      margin-bottom: 0.75rem;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      margin: 0;
+    }
+
+    .toggle input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--hk-text);
+    }
+
+    .toggle-sub {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--hk-muted);
+      margin-top: 0.1rem;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #214B57;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2.5px;
+      left: 2.5px;
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      background: #0D2732;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toggle input:checked + .toggle-track {
+      background: var(--hk-primary);
+    }
+
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(18px);
+    }
+
+    .wizard-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      padding-top: 0.85rem;
+      margin-top: 0.35rem;
+      border-top: 1px solid #0E2A34;
+    }
+
+    #import-status {
+      margin: 0.65rem 0 0;
+      font-size: 0.76rem;
+      color: var(--hk-muted);
+    }
+
+    /* Toast Notification (#toast) */
+    .toast:not([hidden]) {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      padding: 0.8rem 1.15rem;
+      border-radius: var(--hk-radius-md);
+      background: var(--hk-text);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+      max-width: calc(100vw - 2rem);
+    }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <!-- ===================================================================== -->
+    <!-- HEADER APLIKASI HARI KERJA (STRUKTUR & ID ASLI DIPERTAHANKAN)         -->
+    <!-- ===================================================================== -->
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Kalender</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <main class="cal-shell">
+      <!-- Container Alert & Pesan Sistem Asli -->
+      <div id="load-error" class="alert alert-error" hidden></div>
+      <div id="msg" hidden></div>
+
+      <!-- Page Header & Tombol Aksi Drawer -->
+      <div class="page-head-row">
+        <header class="page-head">
+          <div class="page-head__eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Pengaturan Hari Kerja & Cuti</span>
+          </div>
+          <h1 id="page-title">Kalender</h1>
+          <p class="muted small">Hari libur dan cuti bersama tahun ini.</p>
+        </header>
+
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary" onclick="openCalDrawer('import')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Impor Sumber Resmi</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" onclick="openCalDrawer('add')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Tambah Hari Libur</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 1. TOP COMPACT KPI STRIP                                            -->
+      <!-- =================================================================== -->
+      <section class="kpi-strip" aria-label="Ringkasan Hari Libur Tahun Ini">
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-card__label">Total Libur Tahun Ini</span>
+            <span class="kpi-card__val" id="kpi-total">0</span>
+          </div>
+          <span class="kpi-card__icon kpi-card__icon--slate">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-card__label">Libur Nasional</span>
+            <span class="kpi-card__val kpi-card__val--rose" id="kpi-national">0</span>
+          </div>
+          <span class="kpi-card__icon kpi-card__icon--rose">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-card__label">Cuti Bersama</span>
+            <span class="kpi-card__val kpi-card__val--amber" id="kpi-joint">0</span>
+          </div>
+          <span class="kpi-card__icon kpi-card__icon--amber">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <span class="kpi-card__label">Mengurangi Cuti Tahunan</span>
+            <span class="kpi-card__val kpi-card__val--indigo" id="kpi-reduces">0</span>
+          </div>
+          <span class="kpi-card__icon kpi-card__icon--indigo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+          </span>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 2. MAIN 2-COLUMN WORKSPACE: INTERACTIVE CALENDAR + AGENDA LIST      -->
+      <!-- =================================================================== -->
+      <div class="cal-workspace">
+
+        <!-- Kolom Kiri: Kalender Bulanan Interaktif -->
+        <section class="card" aria-label="Kalender Bulanan Interaktif">
+          <div class="cal-toolbar">
+            <div class="cal-nav-group">
+              <button type="button" class="cal-icon-btn" id="cal-prev-btn" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+
+              <select id="cal-month-select" class="cal-select" aria-label="Pilih bulan">
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
+
+              <select id="cal-year-select" class="cal-select" aria-label="Pilih tahun"></select>
+
+              <button type="button" class="cal-icon-btn" id="cal-next-btn" aria-label="Bulan berikutnya" title="Bulan berikutnya">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+
+              <button type="button" class="cal-today-btn" id="cal-today-btn">Hari Ini</button>
+            </div>
+
+            <div class="cal-legend">
+              <span class="cal-legend__item"><span class="cal-dot cal-dot--rose"></span>Libur Nasional</span>
+              <span class="cal-legend__item"><span class="cal-dot cal-dot--amber"></span>Cuti Bersama</span>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <div class="cal-weekday cal-weekday--sun">Min</div>
+            <div class="cal-weekday">Sen</div>
+            <div class="cal-weekday">Sel</div>
+            <div class="cal-weekday">Rab</div>
+            <div class="cal-weekday">Kam</div>
+            <div class="cal-weekday">Jum</div>
+            <div class="cal-weekday">Sab</div>
+          </div>
+
+          <div id="cal-days-grid" class="cal-days-grid"></div>
+
+          <p class="cal-footer-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>Klik tanggal mana pun pada kalender untuk menambahkan hari libur atau cuti bersama pada tanggal tersebut.</span>
+          </p>
+        </section>
+
+        <!-- Kolom Kanan: Daftar Hari Libur (#list-status & #hol-list Asli) -->
+        <section class="card agenda-sticky" aria-labelledby="heading-hol-list">
+          <div class="agenda-head">
+            <div>
+              <h2 id="heading-hol-list">Daftar hari libur</h2>
+              <p class="muted small" id="list-status">Memuat…</p>
+            </div>
+          </div>
+          <div id="hol-list"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SLIDE-OVER DRAWER (MENAMPUNG #import-btn & #hol-form DI DOM)        -->
+  <!-- ===================================================================== -->
+  <div id="cal-drawer-backdrop" class="drawer-backdrop" onclick="closeCalDrawer()" aria-hidden="true"></div>
+
+  <aside id="cal-drawer-panel" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-heading" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-heading">Kelola Hari Libur</h2>
+        <p>Tambahkan jadwal libur manual atau impor dari sumber resmi.</p>
+      </div>
+      <button type="button" class="drawer-close-btn" onclick="closeCalDrawer()" aria-label="Tutup panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button type="button" id="drawer-tab-add" class="drawer-tab-btn is-active" onclick="switchDrawerSection('add')">
+        <span>Tambah Manual</span>
+      </button>
+      <button type="button" id="drawer-tab-import" class="drawer-tab-btn" onclick="switchDrawerSection('import')">
+        <span>Impor Sumber Resmi</span>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Bagian A: Form Tambah Hari Libur (#hol-form Asli) -->
+      <section id="drawer-sec-add" class="drawer-section">
+        <h3 class="drawer-section__title">Tambah hari libur</h3>
+        <p class="drawer-section__desc">Isi tanggal, keterangan hari libur, serta kebijakan pemotongan cuti tahunan.</p>
+
+        <form id="hol-form" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="date">Tanggal</label>
+              <input id="date" type="date" required />
+              <span class="field-error" id="date-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="name">Nama</label>
+              <input id="name" type="text" required maxlength="80" placeholder="Contoh: Libur Perusahaan" />
+              <span class="field-error" id="name-error" hidden></span>
+            </div>
+          </div>
+
+          <div class="toggle-tile">
+            <label class="toggle" for="joint">
+              <span>
+                <span class="toggle-label">Cuti bersama</span>
+                <span class="toggle-sub">Tandai sebagai cuti kolektif SKB / perusahaan</span>
+              </span>
+              <input type="checkbox" id="joint" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-tile">
+            <label class="toggle" for="reduces">
+              <span>
+                <span class="toggle-label">Mengurangi cuti tahunan</span>
+                <span class="toggle-sub">Otomatis memotong kuota cuti tahunan karyawan</span>
+              </span>
+              <input type="checkbox" id="reduces" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeCalDrawer()">Batal</button>
+            <button class="btn btn-primary" id="submit" type="submit">Tambah hari libur</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Bagian B: Impor dari Sumber Resmi (#import-year, #import-btn, #import-status Asli) -->
+      <section id="drawer-sec-import" class="drawer-section">
+        <h3 class="drawer-section__title">Impor dari sumber resmi</h3>
+        <p class="drawer-section__desc">Ambil daftar hari libur nasional dan cuti bersama dari API gratis (tanggalmerah.upset.dev). Isian manual tetap bisa.</p>
+
+        <div class="grid-2" style="align-items:end;">
+          <div class="field">
+            <label for="import-year">Tahun</label>
+            <input id="import-year" type="number" min="2020" max="2035" />
+          </div>
+          <div class="field">
+            <button class="btn btn-primary" type="button" id="import-btn" style="width:100%;">Impor hari libur</button>
+          </div>
+        </div>
+        <p class="muted small" id="import-status"></p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Asli (#toast) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE CALENDAR GRID, DRAWER & #hol-list DOM SYNC OBSERVER       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const today = new Date();
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      let parsedHolidays = [];
+
+      const monthSelect = document.getElementById('cal-month-select');
+      const yearSelect = document.getElementById('cal-year-select');
+      const gridEl = document.getElementById('cal-days-grid');
+
+      // Isi pilihan tahun (2020 - 2035)
+      if (yearSelect) {
+        for (let y = 2020; y <= 2035; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yearSelect.appendChild(opt);
+        }
+      }
+
+      function syncSelectControls() {
+        if (monthSelect) monthSelect.value = String(viewMonth);
+        if (yearSelect) yearSelect.value = String(viewYear);
+      }
+
+      // Drawer Controller (Tanpa display:none agar semua input tetap terakses calendar.js)
+      window.openCalDrawer = function (focusSection, presetDate) {
+        const backdrop = document.getElementById('cal-drawer-backdrop');
+        const panel = document.getElementById('cal-drawer-panel');
+        if (backdrop) {
+          backdrop.classList.add('is-open');
+          backdrop.setAttribute('aria-hidden', 'false');
+        }
+        if (panel) {
+          panel.classList.add('is-open');
+          panel.setAttribute('aria-hidden', 'false');
+        }
+
+        if (presetDate) {
+          const dateInput = document.getElementById('date');
+          if (dateInput) dateInput.value = presetDate;
+        }
+
+        switchDrawerSection(focusSection || 'add');
+
+        if (focusSection === 'import') {
+          const impYear = document.getElementById('import-year');
+          if (impYear && !impYear.value) impYear.value = String(viewYear);
+          setTimeout(() => impYear && impYear.focus(), 120);
+        } else {
+          const nameInput = document.getElementById('name');
+          setTimeout(() => nameInput && nameInput.focus(), 120);
+        }
+      };
+
+      window.closeCalDrawer = function () {
+        const backdrop = document.getElementById('cal-drawer-backdrop');
+        const panel = document.getElementById('cal-drawer-panel');
+        if (backdrop) {
+          backdrop.classList.remove('is-open');
+          backdrop.setAttribute('aria-hidden', 'true');
+        }
+        if (panel) {
+          panel.classList.remove('is-open');
+          panel.setAttribute('aria-hidden', 'true');
+        }
+      };
+
+      window.switchDrawerSection = function (sectionName) {
+        const tabAdd = document.getElementById('drawer-tab-add');
+        const tabImp = document.getElementById('drawer-tab-import');
+        const secAdd = document.getElementById('drawer-sec-add');
+        const secImp = document.getElementById('drawer-sec-import');
+
+        const isImport = sectionName === 'import';
+        if (tabAdd) tabAdd.classList.toggle('is-active', !isImport);
+        if (tabImp) tabImp.classList.toggle('is-active', isImport);
+        if (secAdd) secAdd.classList.toggle('drawer-section--dimmed', isImport);
+        if (secImp) secImp.classList.toggle('drawer-section--dimmed', !isImport);
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeCalDrawer();
+      });
+
+      // Ekstrak data hari libur dari DOM #hol-list yang dirender oleh calendar.js
+      function parseHolidaysFromList() {
+        const holListEl = document.getElementById('hol-list');
+        if (!holListEl) return [];
+
+        const results = [];
+        const items = holListEl.children;
+        const isoRegex = /\b(20\d{2}-\d{2}-\d{2})\b/;
+
+        for (let i = 0; i < items.length; i++) {
+          const node = items[i];
+          const rawText = (node.innerText || node.textContent || '').trim();
+          if (!rawText) continue;
+
+          // Cari tanggal YYYY-MM-DD di atribut data-* atau teks
+          let dateStr = node.getAttribute('data-date') || '';
+          if (!dateStr) {
+            const match = rawText.match(isoRegex);
+            if (match) dateStr = match[1];
+          }
+
+          if (!dateStr) continue;
+
+          const lower = rawText.toLowerCase();
+          const isJoint = lower.includes('cuti bersama');
+          const isReduces = lower.includes('mengurangi') && !lower.includes('tidak mengurangi');
+
+          // Ekstrak judul bersih (hapus tanggal & label tombol/badge umum)
+          let title = rawText
+            .replace(isoRegex, '')
+            .replace(/cuti bersama/gi, '')
+            .replace(/mengurangi cuti tahunan/gi, '')
+            .replace(/tidak mengurangi cuti/gi, '')
+            .replace(/hapus/gi, '')
+            .replace(/[·•|–-]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          if (!title) title = isJoint ? 'Cuti Bersama' : 'Hari Libur';
+
+          results.push({
+            date: dateStr,
+            name: title,
+            joint: isJoint,
+            reduces: isReduces
+          });
+        }
+
+        return results;
+      }
+
+      // Perbarui 4 kartu KPI di bagian atas berdasarkan tahun tampilan aktif
+      function updateKpiMetrics() {
+        const yearPrefix = String(viewYear) + '-';
+        const yearItems = parsedHolidays.filter(h => h.date.startsWith(yearPrefix));
+        const sourceItems = yearItems.length > 0 ? yearItems : parsedHolidays;
+
+        const total = sourceItems.length;
+        const jointCount = sourceItems.filter(h => h.joint).length;
+        const nationalCount = total - jointCount;
+        const reducesCount = sourceItems.filter(h => h.reduces).length;
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+
+        setTxt('kpi-total', total);
+        setTxt('kpi-national', nationalCount);
+        setTxt('kpi-joint', jointCount);
+        setTxt('kpi-reduces', reducesCount);
+      }
+
+      // Render Grid Kalender 7 Hari
+      function renderCalendarGrid() {
+        if (!gridEl) return;
+        syncSelectControls();
+
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+
+        let html = '';
+
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-cell cal-cell--empty" aria-hidden="true"></div>';
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateIso = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+          const dayOfWeek = new Date(viewYear, viewMonth, d).getDay();
+          const isSun = dayOfWeek === 0;
+          const isToday = dateIso === todayIso;
+          const events = parsedHolidays.filter(h => h.date === dateIso);
+
+          let cellClass = 'cal-cell';
+          if (isSun) cellClass += ' cal-cell--sun';
+          if (isToday) cellClass += ' cal-cell--today';
+          if (events.length > 0) {
+            cellClass += events[0].joint ? ' cal-cell--joint' : ' cal-cell--holiday';
+          }
+
+          html += `<button type="button" class="${cellClass}" data-cal-date="${dateIso}" title="Klik untuk tambah hari libur pada ${dateIso}">`;
+          html += `<div class="cal-cell__top">`;
+          html += `<span class="cal-cell__num">${d}</span>`;
+          if (isToday) {
+            html += `<span class="cal-cell__today-tag">Hari Ini</span>`;
+          }
+          html += `</div>`;
+
+          html += `<div class="cal-cell__events">`;
+          if (events.length > 0) {
+            events.forEach(ev => {
+              const pillCls = ev.joint ? 'cal-event-pill cal-event-pill--joint' : 'cal-event-pill cal-event-pill--national';
+              html += `<span class="${pillCls}">${ev.name}</span>`;
+            });
+          } else {
+            html += `<span class="cal-cell__add-hint">+ Libur</span>`;
+          }
+          html += `</div>`;
+          html += `</button>`;
+        }
+
+        gridEl.innerHTML = html;
+      }
+
+      // Klik pada sel tanggal kalender -> buka Drawer dengan tanggal terisi
+      if (gridEl) {
+        gridEl.addEventListener('click', function (e) {
+          const cell = e.target.closest('[data-cal-date]');
+          if (!cell) return;
+          const dateVal = cell.getAttribute('data-cal-date');
+          openCalDrawer('add', dateVal);
+        });
+      }
+
+      // Navigasi Bulan & Tahun
+      document.getElementById('cal-prev-btn')?.addEventListener('click', function () {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        updateKpiMetrics();
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-next-btn')?.addEventListener('click', function () {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        updateKpiMetrics();
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-today-btn')?.addEventListener('click', function () {
+        const now = new Date();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        updateKpiMetrics();
+        renderCalendarGrid();
+      });
+
+      monthSelect?.addEventListener('change', function () {
+        viewMonth = Number(this.value);
+        renderCalendarGrid();
+      });
+
+      yearSelect?.addEventListener('change', function () {
+        viewYear = Number(this.value);
+        updateKpiMetrics();
+        renderCalendarGrid();
+      });
+
+      // MutationObserver: Sinkronisasi otomatis antara #hol-list (calendar.js) & Kalender Grid
+      function setupObservers() {
+        const holListEl = document.getElementById('hol-list');
+        if (holListEl) {
+          const listObserver = new MutationObserver(function () {
+            parsedHolidays = parseHolidaysFromList();
+            updateKpiMetrics();
+            renderCalendarGrid();
+          });
+          listObserver.observe(holListEl, { childList: true, subtree: true, characterData: true });
+        }
+
+        // Buka otomatis drawer jika validasi form menampilkan pesan error (#date-error / #name-error)
+        ['date-error', 'name-error'].forEach(function (errId) {
+          const errEl = document.getElementById(errId);
+          if (!errEl) return;
+          const errObserver = new MutationObserver(function () {
+            if (!errEl.hidden && errEl.textContent.trim() !== '') {
+              openCalDrawer('add');
+            }
+          });
+          errObserver.observe(errEl, { attributes: true, attributeFilter: ['hidden'], childList: true });
+        });
+
+        // Tutup drawer secara halus ketika toast konfirmasi sukses muncul
+        const toastEl = document.getElementById('toast');
+        if (toastEl) {
+          const toastObserver = new MutationObserver(function () {
+            if (!toastEl.hidden) {
+              closeCalDrawer();
+            }
+          });
+          toastObserver.observe(toastEl, { attributes: true, attributeFilter: ['hidden'] });
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        renderCalendarGrid();
+        setupObservers();
+      });
+    })();
+  </script>
+
+  <!-- Skrip & Vendor Asli HariKerja (Urutan & Path Dipertahankan 100%) -->
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/calendar.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

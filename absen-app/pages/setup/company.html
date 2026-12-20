@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Data Perusahaan · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body class="company-page">
+  <div class="dash">
+    <header class="dash__bar cp-bar">
+      <a class="logo cp-bar__brand" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="cp-bar__sep" aria-hidden="true">/</span>
+      <span class="dash__company cp-bar__crumb" id="company-line">Data Perusahaan</span>
+      <button class="dash__avatar cp-bar__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+
+    <div id="load-error" class="alert alert-error" hidden></div>
+    <div id="msg" hidden></div>
+
+    <div class="cp-head">
+      <div class="cp-head__text">
+        <p class="cp-eyebrow">
+          <span>Pengaturan Workspace</span>
+          <span aria-hidden="true">•</span>
+          <span>Data Perusahaan</span>
+        </p>
+        <h1 id="page-title">Data Perusahaan</h1>
+        <p class="cp-sub">Lengkapi profil legal, informasi tagihan, dan zona waktu operasional sebelum absensi aktif.</p>
+      </div>
+
+      <div class="cp-status" id="status-pill">
+        <span class="cp-dot" id="status-dot" aria-hidden="true"></span>
+        <span>Status: <strong id="company-status">Memuat…</strong></span>
+      </div>
+    </div>
+
+    <div id="loading" class="cp-skel" aria-live="polite" aria-busy="true">
+      <div class="cp-skel__card">
+        <div class="cp-skel__aside">
+          <span class="cp-skel__bar cp-skel__bar--title"></span>
+          <span class="cp-skel__bar"></span>
+          <span class="cp-skel__bar cp-skel__bar--short"></span>
+        </div>
+        <div class="cp-skel__body">
+          <span class="cp-skel__bar cp-skel__bar--input"></span>
+          <div class="cp-skel__row">
+            <span class="cp-skel__bar cp-skel__bar--input"></span>
+            <span class="cp-skel__bar cp-skel__bar--input"></span>
+          </div>
+        </div>
+      </div>
+      <div class="cp-skel__card">
+        <div class="cp-skel__aside">
+          <span class="cp-skel__bar cp-skel__bar--title"></span>
+          <span class="cp-skel__bar"></span>
+        </div>
+        <div class="cp-skel__body">
+          <span class="cp-skel__bar cp-skel__bar--input"></span>
+          <span class="cp-skel__bar cp-skel__bar--area"></span>
+        </div>
+      </div>
+    </div>
+
+    <form id="company-form" class="cp-form" hidden novalidate>
+
+      <section class="cp-card">
+        <div class="cp-card__aside">
+          <h2>Identitas perusahaan</h2>
+          <p>Informasi resmi badan usaha yang tampil di topbar aplikasi, laporan kehadiran, dan dokumen internal.</p>
+        </div>
+        <div class="cp-card__body">
+          <div class="field">
+            <label for="name">Nama perusahaan <span class="cp-req">*</span></label>
+            <input id="name" name="name" type="text" required maxlength="120" placeholder="Mis. PT Maju Bersama" autocomplete="organization" />
+            <span class="field-error" id="name-error" hidden></span>
+            <span class="hint">Nama yang tampil di aplikasi dan topbar secara langsung.</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="legal-name">Nama legal <span class="cp-req">*</span></label>
+              <input id="legal-name" name="legal_name" type="text" required maxlength="160" placeholder="Sesuai akta pendirian" />
+              <span class="field-error" id="legal-name-error" hidden></span>
+              <span class="hint">Sesuai akta atau NPWP.</span>
+            </div>
+            <div class="field">
+              <label for="tax-id">NPWP <span class="cp-req">*</span></label>
+              <input id="tax-id" name="tax_id" type="text" required maxlength="32" inputmode="numeric" placeholder="00.000.000.0-000.000" />
+              <span class="field-error" id="tax-id-error" hidden></span>
+              <span class="hint">Format 15 atau 16 digit otomatis.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cp-card">
+        <div class="cp-card__aside">
+          <h2>Kontak &amp; tagihan</h2>
+          <p>Alamat korespondensi resmi untuk pengiriman invoice langganan dan pemberitahuan administrasi akun.</p>
+        </div>
+        <div class="cp-card__body">
+          <div class="field">
+            <label for="billing-email">Email tagihan <span class="cp-req">*</span></label>
+            <input id="billing-email" name="billing_email" type="email" required placeholder="finance@perusahaan.com" autocomplete="email" />
+            <span class="field-error" id="billing-email-error" hidden></span>
+            <span class="hint">Invoice dan pemberitahuan dikirim ke email ini.</span>
+          </div>
+
+          <div class="field">
+            <label for="address">Alamat <span class="cp-req">*</span></label>
+            <textarea id="address" name="address" rows="3" required maxlength="500" placeholder="Jalan, nomor gedung, kelurahan, kecamatan, kota, kode pos"></textarea>
+            <span class="field-error" id="address-error" hidden></span>
+            <span class="hint">Alamat kantor pusat atau domisili sesuai NPWP.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cp-card">
+        <div class="cp-card__aside">
+          <h2>Zona waktu</h2>
+          <p>Menjadi acuan standar waktu sistem untuk pencatatan jam masuk, pulang, dan keterlambatan karyawan.</p>
+        </div>
+        <div class="cp-card__body">
+          <div class="field">
+            <label for="timezone">Zona waktu perusahaan <span class="cp-req">*</span></label>
+            <select id="timezone" name="timezone" required>
+              <option value="Asia/Jakarta">WIB · Asia/Jakarta (UTC+7)</option>
+              <option value="Asia/Makassar">WITA · Asia/Makassar (UTC+8)</option>
+              <option value="Asia/Jayapura">WIT · Asia/Jayapura (UTC+9)</option>
+            </select>
+            <span class="field-error" id="timezone-error" hidden></span>
+          </div>
+
+          <div class="cp-clock">
+            <div class="cp-clock__main">
+              <span class="cp-clock__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </span>
+              <span class="cp-clock__text">
+                <span class="cp-clock__title">Pratinjau waktu lokal saat ini</span>
+                <span class="cp-clock__date" id="tz-date-preview">Memuat tanggal…</span>
+              </span>
+            </div>
+            <span class="cp-clock__time" id="tz-time-preview">--:--:--</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="cp-actions">
+        <p class="cp-actions__note">Perubahan data perusahaan langsung dipakai di seluruh cabang.</p>
+        <div class="cp-actions__btns">
+          <button class="btn btn-ghost" type="button" onclick="history.back()">Kembali</button>
+          <button class="btn btn-primary" id="submit" type="submit">Simpan data perusahaan</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/company.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

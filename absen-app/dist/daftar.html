@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Aktivasi akun · HariKerja</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="auth">
+    <header class="auth__head">
+      <a class="logo" href="/index.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <p class="auth__tagline">Aktifkan akunmu dengan kode dari admin atau HR.</p>
+    </header>
+
+    <main class="auth__card">
+      <p class="demo-banner" hidden>Mode tampilan — belum tersambung ke database.</p>
+
+      <div class="steps" aria-label="Langkah aktivasi">
+        <div class="steps__item is-active" data-step="1">
+          <span class="steps__bar"></span><span class="steps__label">Kode</span>
+        </div>
+        <div class="steps__item" data-step="2">
+          <span class="steps__bar"></span><span class="steps__label">Akun</span>
+        </div>
+        <div class="steps__item" data-step="3">
+          <span class="steps__bar"></span><span class="steps__label">Sidik jari</span>
+        </div>
+      </div>
+
+      <h1 class="auth__title" id="step-title">Masukkan kode aktivasi</h1>
+      <p class="auth__sub" id="step-sub">6 angka yang dikirim admin lewat WhatsApp atau email.</p>
+
+      <!-- Langkah 1: kode -->
+      <section data-panel="1">
+        <div class="otp" id="otp" role="group" aria-label="Kode aktivasi 6 angka">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                 autocomplete="one-time-code" aria-label="Angka 1">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Angka 2">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Angka 3">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Angka 4">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Angka 5">
+          <input class="otp__box" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Angka 6">
+        </div>
+
+        <p class="form-msg" id="msg-1" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-step-1">Lanjut</button>
+        <p class="hint">Belum punya kode? Hubungi admin atau HR perusahaanmu.</p>
+      </section>
+
+      <!-- Langkah 2: email & password -->
+      <section data-panel="2" hidden>
+        <div class="field">
+          <label class="field__label" for="email">Email</label>
+          <input class="input" id="email" type="email" inputmode="email" autocomplete="email"
+                 placeholder="nama@perusahaan.com" readonly aria-readonly="true">
+          <span class="hint">Email diisi HR. Hubungi HRD kalau email ini salah.</span>
+          <span class="field-error" id="email-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password">Password</label>
+          <div class="input-wrap">
+            <input class="input" id="password" type="password" autocomplete="new-password"
+                   placeholder="Minimal 6 karakter">
+            <button type="button" class="input-wrap__btn" data-toggle-password="password"
+                    aria-label="Tampilkan password" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pw" id="pw-meter" aria-hidden="true">
+            <div class="pw__bars">
+              <span class="pw__bar"></span><span class="pw__bar"></span><span class="pw__bar"></span>
+            </div>
+            <p class="pw__label">Minimal 6 karakter</p>
+          </div>
+          <span class="field-error" id="password-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password2">Ulangi password</label>
+          <input class="input" id="password2" type="password" autocomplete="new-password"
+                 placeholder="Ketik ulang password">
+          <span class="field-error" id="password2-error" hidden></span>
+        </div>
+
+        <p class="form-msg" id="msg-2" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-step-2">Buat akun</button>
+        <button class="btn btn--text btn--block" type="button" data-back="1">Kembali ke kode</button>
+      </section>
+
+      <!-- Langkah 3: sidik jari -->
+      <section data-panel="3" hidden>
+        <div class="bio">
+          <div class="bio__ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+              <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+              <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+              <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+              <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+            </svg>
+          </div>
+          <p class="bio__text">Daftarkan sidik jari atau Face ID di HP ini supaya kamu bisa absen.</p>
+        </div>
+
+        <p class="form-msg" id="msg-3" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-bio">
+          Daftarkan sidik jari / Face ID
+        </button>
+        <button class="btn btn--text btn--block" type="button" id="btn-skip">Lewati dulu</button>
+        <p class="hint">Bisa didaftarkan kapan saja dari halaman Profil.</p>
+      </section>
+    </main>
+
+    <footer class="auth__foot">
+      Sudah punya akun? <a class="link" href="/index.html">Masuk</a><br>
+      <span style="font-size:13px">Punya perusahaan? <a class="link" href="/daftar-perusahaan.html">Daftarkan perusahaan</a></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/biometrik.js"></script>
+  <script src="/assets/js/pages/invite.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

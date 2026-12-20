@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Absensi · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash dash--bento">
+    <!-- Header atas -->
+    <header class="dash__bar">
+      <div class="dash__brand">
+        <a class="logo" href="/pages/employee/dashboard.html" aria-label="HariKerja">
+          <span class="logo__mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+              <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+              <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+              <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+              <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+            </svg>
+          </span>
+          <span class="logo__text">HariKerja</span>
+        </a>
+        <span class="dash__company-badge" id="company-line">Memuat…</span>
+      </div>
+
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="form-msg" id="load-error" hidden></div>
+
+    <!-- Kisi absensi -->
+    <main class="bento-grid">
+
+      <!-- 1. Kartu utama sensor sidik jari -->
+      <section class="pcard bento-span-2 attendance-hero">
+        <div class="attendance-hero__header">
+          <div>
+            <p class="dash__hello" id="page-date">Hari ini</p>
+            <h1 class="dash__title" id="today-title">Memuat…</h1>
+          </div>
+          <div class="live-clock-box">
+            <span class="live-clock" id="live-clock">--:--:--</span>
+            <span class="live-clock__zone">WIB</span>
+          </div>
+        </div>
+
+        <p class="hint" id="today-hint">Sebentar.</p>
+
+        <!-- Area sensor: masuk atau pulang tampil satu per satu -->
+        <div class="bio-pad">
+          <!-- Sensor masuk -->
+          <button class="bio-btn bio-btn--in" id="btn-in" type="button" hidden disabled aria-label="Sentuh sensor sidik jari untuk Absen Masuk">
+            <span class="bio-btn__ring">
+              <span class="bio-btn__scanline"></span>
+              <svg class="bio-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+                <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+                <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+                <path d="M2 12a10 10 0 0 1 18-6"/>
+                <path d="M2 16h.01"/>
+                <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+                <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+                <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+                <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+              </svg>
+            </span>
+            <span class="bio-btn__label">Absen Masuk</span>
+            <span class="bio-btn__sub">Sentuh sensor sidik jari</span>
+          </button>
+
+          <!-- Sensor pulang -->
+          <button class="bio-btn bio-btn--out" id="btn-out" type="button" hidden disabled aria-label="Sentuh sensor sidik jari untuk Absen Pulang">
+            <span class="bio-btn__ring">
+              <span class="bio-btn__scanline"></span>
+              <svg class="bio-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+                <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+                <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+                <path d="M2 12a10 10 0 0 1 18-6"/>
+                <path d="M2 16h.01"/>
+                <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+                <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+                <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+                <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+              </svg>
+            </span>
+            <span class="bio-btn__label">Absen Pulang</span>
+            <span class="bio-btn__sub">Sentuh sensor sidik jari</span>
+          </button>
+
+          <!-- Status saat tidak ada aksi absensi aktif -->
+          <div class="bio-idle-state" id="bio-idle-state">
+            <div class="bio-idle-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </div>
+            <p class="bio-idle-state__title" id="bio-idle-title">Memuat status kehadiran</p>
+            <p class="bio-idle-state__desc" id="bio-idle-desc">Sebentar.</p>
+          </div>
+        </div>
+
+        <p class="hint bio-status-msg" id="punch-msg" aria-live="polite"></p>
+      </section>
+
+      <!-- 1b. Kunjungan hari ini -->
+      <section class="pcard bento-span-2" id="visit-section" hidden>
+        <div class="pcard__head">
+          <h2>Perjalanan hari ini</h2>
+          <span class="vbadge vbadge--idle" id="visit-badge">Memuat…</span>
+        </div>
+        <div id="visit-list"></div>
+      </section>
+
+      <!-- 2. Riwayat 14 hari -->
+      <section class="pcard bento-span-2">
+        <div class="pcard__head">
+          <h2>Riwayat 14 hari</h2>
+          <span class="hint">Log kehadiran terbaru</span>
+        </div>
+        <div class="rows history-grid" id="history">
+          <p class="hint">Memuat…</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/biometrik.js"></script>
+  <script src="/assets/js/pages/employee-attendance.js"></script>
+  <script>
+    /* Jam digital berjalan. */
+    (function () {
+      var clockEl = document.getElementById('live-clock');
+      function updateClock() {
+        if (!clockEl) return;
+        clockEl.textContent = new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).replace(/\./g, ':');
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

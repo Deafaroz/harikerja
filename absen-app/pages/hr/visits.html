@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Kunjungan · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/hr/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Memuat…</span>
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="form-msg" id="load-error" hidden></div>
+    <div class="form-msg" id="msg" hidden></div>
+
+    <section class="pcard">
+      <p class="dash__hello">Manajemen Kunjungan Klien</p>
+      <h1 class="dash__title">Jadwal Kunjungan</h1>
+      <p class="hint">Atur penugasan lokasi klien, radius geofencing, serta pantau realisasi check-in lapangan.</p>
+    </section>
+
+    <section class="pcard">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)">
+        <div style="padding:var(--space-3);border-radius:var(--radius);background:var(--c-surface);border:1px solid var(--c-border)">
+          <p class="hint" style="margin:0;overflow-wrap:anywhere;word-break:break-word">Total Jadwal</p>
+          <p id="stat-total" style="margin:4px 0 0;font-weight:700;font-size:1.1rem">0</p>
+        </div>
+        <div style="padding:var(--space-3);border-radius:var(--radius);background:var(--c-surface);border:1px solid var(--c-border)">
+          <p class="hint" style="margin:0;overflow-wrap:anywhere;word-break:break-word">Direncanakan</p>
+          <p id="stat-planned" style="margin:4px 0 0;font-weight:700;font-size:1.1rem">0</p>
+        </div>
+        <div style="padding:var(--space-3);border-radius:var(--radius);background:var(--c-surface);border:1px solid var(--c-border)">
+          <p class="hint" style="margin:0;overflow-wrap:anywhere;word-break:break-word">Selesai / Aktif</p>
+          <p id="stat-done" style="margin:4px 0 0;font-weight:700;font-size:1.1rem">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pcard">
+      <div class="pcard__head">
+        <div>
+          <h2>Buat Jadwal Baru</h2>
+          <p class="hint">Lengkapi parameter kunjungan karyawan</p>
+        </div>
+        <button type="button" id="btn-fill-sample" class="btn btn--ghost btn--sm">Isi Contoh</button>
+      </div>
+
+      <form id="visit-form" style="display:grid;gap:var(--space-4)">
+        <div class="field">
+          <label for="v-emp" class="field__label">Karyawan Bertugas *</label>
+          <select id="v-emp" required class="input"></select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)">
+          <div class="field">
+            <label for="v-date" class="field__label">Tanggal Kunjungan *</label>
+            <input id="v-date" type="date" required class="input" />
+          </div>
+          <div class="field">
+            <label for="v-time" class="field__label">Jam Kunjungan *</label>
+            <input id="v-time" type="time" required value="09:30" class="input" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="v-client" class="field__label">Nama Klien / Lokasi *</label>
+          <input id="v-client" type="text" required placeholder="Contoh: PT Maju Bersama - Kantor Pusat" class="input" />
+        </div>
+
+        <div class="field">
+          <label for="v-address" class="field__label">Alamat Lengkap</label>
+          <input id="v-address" type="text" placeholder="Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan" class="input" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-3)">
+          <div class="field">
+            <label for="v-lat" class="field__label">Latitude *</label>
+            <input id="v-lat" type="number" step="0.000001" required placeholder="-6.224501" class="input" />
+          </div>
+          <div class="field">
+            <label for="v-lng" class="field__label">Longitude *</label>
+            <input id="v-lng" type="number" step="0.000001" required placeholder="106.809612" class="input" />
+          </div>
+          <div class="field">
+            <label for="v-radius" class="field__label">Radius (m)</label>
+            <input id="v-radius" type="number" min="10" value="100" class="input" />
+                  </div>
+      </div>
+
+        <button type="button" id="btn-use-gps" class="btn btn--ghost btn--sm" style="justify-self:start;display:inline-flex;align-items:center;gap:6px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          Lokasi Saya
+        </button>
+
+        <div class="field">
+          <label for="v-purpose" class="field__label">Agenda / Tujuan Kunjungan</label>
+          <input id="v-purpose" type="text" placeholder="Contoh: Presentasi proposal sistem HRIS & tanda tangan MOU" class="input" />
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Simpan jadwal kunjungan</button>
+      </form>
+    </section>
+
+    <section class="pcard">
+      <div class="pcard__head">
+        <div>
+          <h2>Jadwal Tersimpan</h2>
+          <p class="hint">Daftar penugasan lapangan & log kehadiran kunjungan</p>
+        </div>
+      </div>
+
+      <div id="status-filters" class="branch-pills" style="position:static;margin:0;padding:0;background:transparent">
+        <button type="button" data-filter="all" class="filter-btn bpill is-active">Semua</button>
+        <button type="button" data-filter="planned" class="filter-btn bpill">Terjadwal</button>
+        <button type="button" data-filter="ongoing" class="filter-btn bpill">Berlangsung</button>
+        <button type="button" data-filter="completed" class="filter-btn bpill">Selesai</button>
+      </div>
+
+      <div style="margin-top:var(--space-3);position:relative">
+        <input id="visit-search" type="text" placeholder="Cari nama karyawan, klien, alamat, atau tujuan kunjungan..." class="input" />
+      </div>
+
+      <div id="visit-list" style="display:grid;gap:var(--space-3);margin-top:var(--space-3)"></div>
+    </section>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script>
+    (function () {
+      var profile = null;
+      var companyId = null;
+      var employeesList = [];
+      var visitsData = [];
+      var activeFilter = 'all';
+      var searchQuery = '';
+      var visitPage = 1;
+      var VISIT_PAGE_SIZE = 4;
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function showMsg(text, isError) {
+        var el = document.getElementById('msg');
+        if (!el) return;
+        el.textContent = text;
+        el.hidden = false;
+        el.style.color = isError ? 'var(--c-danger)' : 'var(--c-ok)';
+        setTimeout(function () { el.hidden = true; }, 4500);
+      }
+
+      function showToast(text) {
+        // simple alert fallback
+        console.log(text);
+      }
+
+      function getInitials(name) {
+        var parts = String(name || '?').trim().split(/\s+/);
+        return ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+      }
+
+      function formatDateID(dateStr) {
+        if (!dateStr) return '-';
+        try {
+          var d = new Date(dateStr + 'T00:00:00');
+          return d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        } catch (e) {
+          return dateStr;
+        }
+      }
+
+      function getStatusBadge(status) {
+        var map = {
+          planned: 'Terjadwal',
+          ongoing: 'Sedang Kunjungan',
+          completed: 'Selesai',
+          cancelled: 'Dibatalkan'
+        };
+        return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.75rem;font-weight:600;border:1px solid var(--c-border)">' + (map[status] || status) + '</span>';
+      }
+
+      function updateStats() {
+        var total = visitsData.length;
+        var planned = visitsData.filter(function (v) { return v.status === 'planned'; }).length;
+        var done = visitsData.filter(function (v) { return v.status === 'completed' || v.status === 'ongoing'; }).length;
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-planned').textContent = planned;
+        document.getElementById('stat-done').textContent = done;
+      }
+
+      function renderVisitList() {
+        var box = document.getElementById('visit-list');
+        if (!box) return;
+
+        var empMap = {};
+        employeesList.forEach(function (e) { empMap[e.id] = e; });
+
+        var filtered = visitsData.filter(function (v) {
+          var matchStatus = activeFilter === 'all' || v.status === activeFilter;
+          if (!matchStatus) return false;
+          if (!searchQuery) return true;
+          var empName = (empMap[v.employee_id] ? empMap[v.employee_id].full_name : '').toLowerCase();
+          var haystack = [empName, v.client_name, v.client_address, v.purpose, v.visit_date].join(' ').toLowerCase();
+          return haystack.includes(searchQuery.toLowerCase());
+        });
+
+        updateStats();
+
+        if (!filtered.length) {
+          box.innerHTML = '<div class="pcard"><p class="hint">Tidak ada jadwal ditemukan.</p></div>';
+          return;
+        }
+
+        var totalPages = Math.max(1, Math.ceil(filtered.length / VISIT_PAGE_SIZE));
+        if (visitPage > totalPages) visitPage = totalPages;
+        if (visitPage < 1) visitPage = 1;
+        var start = (visitPage - 1) * VISIT_PAGE_SIZE;
+        var pageRows = filtered.slice(start, start + VISIT_PAGE_SIZE);
+        box.innerHTML = pageRows.map(function (v) {
+          var emp = empMap[v.employee_id] || { full_name: v.employee_id, role: 'Karyawan' };
+          var va = v.visit_attendance;
+          var a = Array.isArray(va) ? (va[0] || {}) : (va || {});
+          var tIn = a.check_in_at ? new Date(a.check_in_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : null;
+          var tOut = a.check_out_at ? new Date(a.check_out_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : null;
+          var timeStr = v.scheduled_time ? String(v.scheduled_time).slice(0, 5) : '--:--';
+          var coords = v.latitude + ', ' + v.longitude;
+          var mapsUrl = 'https://www.google.com/maps?q=' + encodeURIComponent(v.latitude + ',' + v.longitude);
+          return '' +
+            '<div class="pcard">' +
+              '<div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)">' +
+                '<div style="width:36px;height:36px;border-radius:var(--radius);background:var(--c-primary-50);display:grid;place-items:center;font-weight:700;color:var(--c-primary)">' + esc(getInitials(emp.full_name)) + '</div>' +
+                '<div style="min-width:0;flex:1">' +
+                  '<div style="font-weight:600">' + esc(emp.full_name) + '</div>' +
+                  '<div class="hint" style="margin:0">' + esc(formatDateID(v.visit_date)) + ' · Pukul ' + esc(timeStr) + '</div>' +
+                '</div>' +
+                '<div>' + getStatusBadge(v.status) + '</div>' +
+              '</div>' +
+              '<div style="font-weight:600;margin-bottom:var(--space-2)">' + esc(v.client_name) + '</div>' +
+              (v.client_address ? '<p class="hint" style="margin:0 0 var(--space-2)">' + esc(v.client_address) + '</p>' : '') +
+              (v.purpose ? '<p class="hint" style="margin:0 0 var(--space-2)">Agenda: ' + esc(v.purpose) + '</p>' : '') +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-2)">' +
+                '<div style="padding:var(--space-2);border:1px solid var(--c-border);border-radius:var(--radius)"><span class="hint" style="margin:0">Check-In</span><div style="font-weight:600">' + (tIn || '--:--') + '</div></div>' +
+                '<div style="padding:var(--space-2);border:1px solid var(--c-border);border-radius:var(--radius)"><span class="hint" style="margin:0">Check-Out</span><div style="font-weight:600">' + (tOut || '--:--') + '</div></div>' +
+              '</div>' +
+              (a.activity_notes ? '<p class="hint" style="margin:var(--space-2) 0 0">Laporan: ' + esc(a.activity_notes) + '</p>' : '') +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:var(--space-3);gap:var(--space-2);flex-wrap:wrap">' +
+                '<a class="link" href="' + esc(mapsUrl) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+                  esc(coords) +
+                '</a>' +
+                '<span class="hint" style="margin:0">Radius ' + esc(v.radius_m) + 'm</span>' +
+                '<a class="link" href="' + esc(mapsUrl) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px">' +
+                  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
+                  'Buka Maps' +
+                '</a>' +
+              '</div>' +
+            '</div>';
+        }).join('') + (function () {
+          if (totalPages <= 1) return '';
+          var chunkSize = 5;
+          var chunkIndex = Math.floor((visitPage - 1) / chunkSize);
+          var chunkStart = chunkIndex * chunkSize + 1;
+          var chunkEnd = Math.min(chunkStart + chunkSize - 1, totalPages);
+          var out = '<div class="pager">';
+          if (chunkIndex > 0) out += '<button type="button" class="pager-btn pager-arrow" data-pager="visits" data-page="' + (chunkStart - 1) + '" aria-label="Sebelumnya">‹</button>';
+          else out += '<button type="button" class="pager-btn pager-arrow" disabled aria-label="Sebelumnya">‹</button>';
+          for (var i = chunkStart; i <= chunkEnd; i++) {
+            out += '<button type="button" class="pager-btn' + (i === visitPage ? ' is-active' : '') + '" data-pager="visits" data-page="' + i + '">' + i + '</button>';
+          }
+          if (chunkEnd < totalPages) out += '<button type="button" class="pager-btn pager-arrow" data-pager="visits" data-page="' + (chunkEnd + 1) + '" aria-label="Berikutnya">›</button>';
+          else out += '<button type="button" class="pager-btn pager-arrow" disabled aria-label="Berikutnya">›</button>';
+          out += '</div>';
+          return out;
+        })();
+
+        box.querySelectorAll('.pager-btn[data-pager="visits"][data-page]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            visitPage = Number(btn.getAttribute('data-page')) || 1;
+            renderVisitList();
+          });
+        });
+      }
+
+      async function loadList() {
+        if (!companyId) return;
+        var vsQuery = window.sb.from('visit_schedules').select('id, employee_id, visit_date, scheduled_time, client_name, client_address, latitude, longitude, radius_m, purpose, status, visit_attendance(check_in_at, check_out_at, activity_notes)').eq('company_id', companyId);
+        if (window.__visitEmpIds && window.__visitEmpIds.length) vsQuery = vsQuery.in('employee_id', window.__visitEmpIds);
+        var res = await vsQuery.order('visit_date', { ascending: false });
+        if (res.error) {
+          var le = document.getElementById('load-error');
+          if (le) { le.textContent = res.error.message; le.hidden = false; }
+          return;
+        }
+        visitPage = 1;
+        visitsData = (res.data || []).map(function (v) {
+          return {
+            id: v.id,
+            employee_id: v.employee_id,
+            visit_date: v.visit_date,
+            scheduled_time: v.scheduled_time,
+            client_name: v.client_name,
+            client_address: v.client_address,
+            latitude: v.latitude,
+            longitude: v.longitude,
+            radius_m: v.radius_m,
+            purpose: v.purpose,
+            status: v.status,
+            visit_attendance: v.visit_attendance || null
+          };
+        });
+        renderVisitList();
+      }
+
+      Guard.requireAuth({ roles: Guard.roles.setup }).then(async function (p) {
+        if (!p) return;
+        profile = p;
+        Nav.mount(profile, { active: '/pages/hr/visits.html' });
+        companyId = profile.companyId;
+        var av = document.querySelector('.dash__avatar');
+        if (av) {
+          var parts = String(profile.fullName || '?').trim().split(/\s+/);
+          av.textContent = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+        }
+        var cl = document.getElementById('company-line');
+        if (cl) cl.textContent = profile.company ? profile.company.name : 'Perusahaan';
+
+        var empQuery = window.sb.from('employees').select('id, full_name, role, department_id').eq('company_id', companyId).eq('is_active', true);
+        if (profile.departmentId) empQuery = empQuery.eq('department_id', profile.departmentId);
+        var eres = await empQuery.order('full_name');
+        employeesList = eres.data || [];
+        var sel = document.getElementById('v-emp');
+        if (sel && eres.data) sel.innerHTML = eres.data.map(function (e) {
+          return '<option value="' + esc(e.id) + '">' + esc(e.full_name) + ' — ' + esc(e.role || 'Karyawan') + '</option>';
+        }).join('');
+        window.__visitEmpIds = (eres.data || []).map(function (e) { return e.id; });
+
+        var today = new Date().toISOString().slice(0, 10);
+        var d = document.getElementById('v-date');
+        if (d && !d.value) d.value = today;
+
+        await loadList();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.classList.remove('is-active');
+          });
+          this.classList.add('is-active');
+          activeFilter = this.getAttribute('data-filter') || 'all';
+          visitPage = 1;
+          renderVisitList();
+        });
+      });
+
+      var searchInput = document.getElementById('visit-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          searchQuery = this.value.trim();
+          visitPage = 1;
+          renderVisitList();
+        });
+      }
+
+      var fillBtn = document.getElementById('btn-fill-sample');
+      if (fillBtn) fillBtn.addEventListener('click', function () {
+        document.getElementById('v-client').value = 'PT Astra Tech Indonesia';
+        document.getElementById('v-address').value = 'Jl. Gaya Motor Raya No. 8, Sunter II, Jakarta Utara';
+        document.getElementById('v-lat').value = '-6.142890';
+        document.getElementById('v-lng').value = '106.889412';
+        document.getElementById('v-radius').value = '120';
+        document.getElementById('v-purpose').value = 'Kick-off implementasi modul absensi lapangan';
+      });
+
+      var gpsBtn = document.getElementById('btn-use-gps');
+      if (gpsBtn) gpsBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            document.getElementById('v-lat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('v-lng').value = pos.coords.longitude.toFixed(6);
+          },
+          function () {
+            document.getElementById('v-lat').value = '-6.208763';
+            document.getElementById('v-lng').value = '106.845599';
+          }
+        );
+      });
+
+      var form = document.getElementById('visit-form');
+      if (form) form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!companyId) return;
+        var payload = {
+          company_id: companyId,
+          employee_id: document.getElementById('v-emp').value,
+          visit_date: document.getElementById('v-date').value,
+          scheduled_time: document.getElementById('v-time').value || null,
+          client_name: document.getElementById('v-client').value.trim(),
+          client_address: document.getElementById('v-address').value.trim() || null,
+          latitude: Number(document.getElementById('v-lat').value),
+          longitude: Number(document.getElementById('v-lng').value),
+          radius_m: Number(document.getElementById('v-radius').value) || 100,
+          purpose: document.getElementById('v-purpose').value.trim() || null,
+          status: 'planned',
+          created_by: profile.id
+        };
+        var r = await window.sb.from('visit_schedules').insert(payload);
+        if (r.error) { showMsg(r.error.message, true); return; }
+        showMsg('Jadwal kunjungan untuk "' + payload.client_name + '" berhasil disimpan.', false);
+        document.getElementById('v-client').value = '';
+        document.getElementById('v-address').value = '';
+        document.getElementById('v-lat').value = '';
+        document.getElementById('v-lng').value = '';
+        document.getElementById('v-purpose').value = '';
+        await loadList();
+      });
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
+  </script>
+</body>
+</html>

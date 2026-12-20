@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karyawan · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/tailwind-local.css" />
+  <style>
+    body {
+      background-color: #0E2A34;
+      color: #D9F5F2;
+      -webkit-font-smoothing: antialiased;
+    }
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #214B57;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7C9FA5;
+    }
+    /* Ruang kosong di bawah halaman supaya baris terakhir daftar karyawan
+       bisa digulir melewati tabbar dan kartu absen mengambang. */
+    main.page-scroll {
+      padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px));
+    }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/setup/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Karyawan</span>
+      <button class="dash__avatar" id="btn-account" type="button" data-open-menu aria-label="Buka menu akun">A</button>
+    </header>
+  </div>
+
+  <main class="page-scroll flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+      <div>
+        <h1 id="page-title" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Karyawan</h1>
+        <p class="text-sm text-slate-500 mt-1">Kelola anggota tim, penempatan cabang, shift, dan status absensi.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/pages/setup/import-employees.html"
+           class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-slate-700 text-sm font-medium border border-slate-200/90 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-all focus:outline-none focus:ring-2 focus:ring-slate-300">
+          <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Import CSV/Excel</span>
+        </a>
+        <button id="btn-open-drawer" type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-sm shadow-brand-600/25 hover:bg-brand-700 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Tambah Karyawan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Karyawan</p>
+          <p id="stat-total" class="font-display text-2xl font-bold text-slate-900 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Seluruh anggota terdaftar</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ikut Absensi</p>
+          <p id="stat-attendee" class="font-display text-2xl font-bold text-emerald-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Wajib rekam kehadiran harian</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Non-Absensi</p>
+          <p id="stat-non-attendee" class="font-display text-2xl font-bold text-slate-700 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-1">Dikecualikan dari absen</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 class="font-display text-lg font-bold text-slate-900">Daftar karyawan</h2>
+            <span id="badge-count" class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">0</span>
+          </div>
+          <p id="list-status" class="text-xs text-slate-500 mt-1">Menampilkan semua data karyawan</p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative min-w-[240px]">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="Cari nama, email, jabatan..."
+                   class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+          </div>
+          <select id="filter-branch"
+                  class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+            <option value="">Semua Cabang</option>
+          </select>
+          <select id="filter-status"
+                  class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+            <option value="">Semua Status</option>
+            <option value="attendee">Ikut Absensi</option>
+            <option value="non_attendee">Non-Absensi</option>
+          </select>
+        </div>
+      </div>
+      <div id="emp-list"></div>
+    </section>
+  </main>
+
+  <div id="drawer-backdrop" class="drawer-backdrop fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px]"></div>
+
+  <aside id="emp-drawer" aria-hidden="true"
+         class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-[480px] bg-white shadow-2xl flex flex-col border-l border-slate-200">
+    <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-white">
+      <div>
+        <h2 id="drawer-title" class="font-display text-lg font-bold text-slate-900">Tambah karyawan baru</h2>
+        <p id="drawer-subtitle" class="text-xs text-slate-500 mt-1">Isi detail profil, penempatan cabang, dan aturan absensi.</p>
+      </div>
+      <button id="btn-close-drawer" type="button" aria-label="Tutup panel"
+              class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 py-5">
+      <form id="emp-form" novalidate class="space-y-6">
+        <input type="hidden" id="emp-id" value="" />
+
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-2 mb-4 border-b border-slate-100">
+            Informasi Personal & Kontak
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <label for="full-name" class="block text-xs font-semibold text-slate-700 mb-2">
+                Nama lengkap <span class="text-rose-500">*</span>
+              </label>
+              <input id="full-name" type="text" placeholder="Contoh: Budi Santoso" required maxlength="120"
+                     class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+              <p id="full-name-error" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="email" class="block text-xs font-semibold text-slate-700 mb-2">
+                  Email <span class="text-rose-500">*</span>
+                </label>
+                <input id="email" type="email" placeholder="budi@perusahaan.com" required
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+                <p class="text-[11px] text-slate-500 mt-1">Dipakai karyawan untuk aktivasi akun.</p>
+                <p id="email-error" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+              </div>
+              <div>
+                <label for="phone" class="block text-xs font-semibold text-slate-700 mb-2">Nomor WhatsApp</label>
+                <input id="phone" type="tel" placeholder="081234567890"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+                <p id="phone-error" class="hidden text-xs text-rose-600 mt-1 font-medium"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-2 mb-4 border-b border-slate-100">
+            Posisi & Penempatan
+          </h3>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="position" class="block text-xs font-semibold text-slate-700 mb-2">Jabatan</label>
+                <input id="position" type="text" placeholder="Mis. Staf Operasional"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+              </div>
+              <div>
+                <label for="department" class="block text-xs font-semibold text-slate-700 mb-2">Divisi</label>
+                <input id="department" type="text" placeholder="Mis. Produksi" list="department-list" autocomplete="off"
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+                <datalist id="department-list"></datalist>
+                <div id="department-suggest" hidden class="flex flex-wrap gap-2 mt-2"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="branch" class="block text-xs font-semibold text-slate-700 mb-2">Cabang</label>
+                <select id="branch"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+                </select>
+              </div>
+              <div>
+                <label for="shift" class="block text-xs font-semibold text-slate-700 mb-2">Shift</label>
+                <select id="shift"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-2 mb-4 border-b border-slate-100">
+            Akses & Pengaturan Absensi
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <label for="role" class="block text-xs font-semibold text-slate-700 mb-2">Peran</label>
+              <select id="role"
+                      class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
+                <option value="employee">Karyawan</option>
+                <option value="supervisor">Supervisor</option>
+              </select>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4">
+              <div>
+                <label for="attendee" class="text-sm font-semibold text-slate-800 cursor-pointer block">
+                  Ikut absensi harian
+                </label>
+                <p class="text-xs text-slate-500 mt-1">Karyawan wajib mencatat jam masuk dan pulang sesuai shift.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="attendee" checked class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-500/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/90 flex items-center justify-end gap-3">
+      <button id="btn-cancel-drawer" type="button"
+              class="px-4 py-3 rounded-xl bg-white text-slate-700 text-sm font-medium border border-slate-200 hover:bg-slate-100 transition-colors">
+        Batal
+      </button>
+      <button id="submit" type="submit" form="emp-form"
+              class="px-5 py-3 rounded-xl bg-brand-600 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 hover:bg-brand-700 transition-all">
+        Simpan karyawan
+      </button>
+    </div>
+  </aside>
+
+  <div id="code-modal" class="hidden fixed inset-0 z-[60] items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="font-display text-base font-bold text-slate-900">Kode aktivasi</h2>
+          <p id="code-emp" class="text-xs text-slate-500 mt-1 truncate">-</p>
+        </div>
+        <button id="code-close" type="button" aria-label="Tutup"
+                class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-5">
+        <p class="text-xs text-slate-500 leading-relaxed">Berikan kode ini ke karyawan. Karyawan memasukkan kode di halaman <span class="font-semibold text-slate-700">Aktifkan akun</span>.</p>
+        <div id="code-value" class="mt-3 font-display text-2xl font-bold tracking-[0.3em] text-center text-slate-900 bg-slate-50 border border-slate-200 rounded-xl py-3">······</div>
+        <p id="code-expiry" class="text-[11px] text-slate-400 mt-2 text-center">Membuat kode…</p>
+        <p id="code-error" class="hidden text-xs text-rose-600 mt-2 text-center font-medium"></p>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button id="code-copy" type="button" disabled
+                  class="inline-flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Salin
+          </button>
+          <button id="code-email" type="button" disabled
+                  class="inline-flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></svg>
+            Kirim email
+          </button>
+        </div>
+        <button id="code-new" type="button"
+                class="mt-2 w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-brand-700 hover:bg-brand-50 transition-colors">
+          Buat kode baru (kode lama tidak berlaku)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700/60">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-message">Notifikasi</span>
+    </div>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/employees.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

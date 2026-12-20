@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Cuti &amp; Izin · HariKerja</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter untuk tipografi modern & ramah -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet & PWA Meta asli tetap dipertahankan untuk produksi -->
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+
+  <style>
+    /* ==========================================================================
+       1. SOFT MODERN DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-page: #0E2A34;
+      --bg-surface: #0D2732;
+      --bg-surface-subtle: #0E2A34;
+      --bg-glass: rgba(7, 26, 33, 0.88);
+
+      --text-primary: #D9F5F2;
+      --text-secondary: #86B2B8;
+      --text-muted: #86B2B8;
+
+      --border-subtle: #214B57;
+      --border-focus: #5CE1CF;
+
+      --accent-primary: #5CE1CF;
+      --accent-primary-hover: #5CE1CF;
+      --accent-indigo: #5CE1CF;
+      --accent-soft: #12363D;
+      --accent-soft-border: #1F4F4F;
+
+      --status-pending-bg: #3A2D1C;
+      --status-pending-text: #c9891a;
+      --status-pending-dot: #F0C98A;
+
+      --status-approved-bg: #12363D;
+      --status-approved-text: #9BF5E9;
+      --status-approved-dot: #5CE1CF;
+
+      --status-rejected-bg: #3A2226;
+      --status-rejected-text: #F4A28E;
+      --status-rejected-dot: #FDA769;
+
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-card: 0 8px 24px -4px rgba(0, 0, 0, 0.045), 0 2px 6px -1px rgba(0, 0, 0, 0.025);
+      --shadow-bar: 0 6px 24px -4px rgba(0, 0, 0, 0.055);
+      --shadow-btn: 0 8px 18px -4px rgba(92, 225, 207, 0.32);
+
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE LAYOUT (MOBILE-FIRST)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(92, 225, 207, 0.055) 0px, transparent 52%),
+        radial-gradient(at 100% 0%, rgba(92, 225, 207, 0.045) 0px, transparent 48%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 15px;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 12px) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dash {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION BAR (.dash__bar)
+       ========================================================================== */
+    .dash__bar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(92, 225, 207, 0.28);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-bar);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .logo__mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-indigo));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(92, 225, 207, 0.25);
+    }
+
+    .logo__mark svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .logo__text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .dash__company {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 5px 11px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      max-width: fit-content;
+      margin-left: auto;
+    }
+
+    .dash__avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--accent-soft-border);
+      background: linear-gradient(135deg, #12363D, #12363D);
+      color: var(--accent-primary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .dash__avatar:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(92, 225, 207, 0.16);
+    }
+
+    .dash__avatar:active {
+      transform: scale(0.95);
+    }
+
+    /* ==========================================================================
+       4. PAGE HEADER (CLEAN & EDITORIAL)
+       ========================================================================== */
+    .page-intro {
+      padding: 4px 4px 0;
+    }
+
+    .page-intro__title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .page-intro__sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ==========================================================================
+       5. ERROR BANNER (#load-error) & CARDS (.pcard)
+       ========================================================================== */
+    .form-msg {
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+    }
+
+    .form-msg:empty {
+      display: none;
+    }
+
+    #load-error:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      background: var(--status-rejected-bg);
+      color: var(--status-rejected-text);
+      border: 1px solid #3A2226;
+    }
+
+    .pcard {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    @media (min-width: 600px) {
+      .pcard {
+        padding: 24px;
+      }
+    }
+
+    .pcard__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .pcard h2 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .pcard > .hint {
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    #balance-year:not(:empty) {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==========================================================================
+       6. SISA CUTI GRID & CARDS (#balances)
+       ========================================================================== */
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #balances {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      #balances {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .balance-card {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .balance-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-soft-border);
+      background: var(--bg-surface);
+      box-shadow: 0 6px 16px -4px rgba(92, 225, 207, 0.08);
+    }
+
+    .balance-card__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .balance-card__name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .balance-card__icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    .balance-card__numbers {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .balance-card__remaining {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .balance-card__total {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .balance-progress {
+      width: 100%;
+      height: 6px;
+      background: #214B57;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .balance-progress__bar {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-primary), #F0C98A);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .balance-progress__bar--amber {
+      background: linear-gradient(90deg, #F0C98A, #F0C98A);
+    }
+
+    .balance-progress__bar--emerald {
+      background: linear-gradient(90deg, #5CE1CF, #5CE1CF);
+    }
+
+    /* ==========================================================================
+       7. FORM PENGAJUAN CUTI (.field, .input, .btn)
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 540px) {
+      .form-grid--dates {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .form-grid .field {
+      margin-bottom: 0;
+    }
+
+    .form-grid-wrap {
+      margin-bottom: 15px;
+    }
+
+    .field__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      background: var(--bg-surface-subtle);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      min-height: 46px;
+      outline: none;
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .input::placeholder {
+      color: #7C9FA5;
+    }
+
+    .input:hover {
+      border-color: #214B57;
+      background: var(--bg-surface);
+    }
+
+    .input:focus {
+      background: var(--bg-surface);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px rgba(92, 225, 207, 0.12);
+    }
+
+    select.input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    textarea.input {
+      min-height: 90px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Indikator Otomatis Estimasi Durasi Cuti */
+    .duration-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 15px;
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent-soft-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .duration-pill strong {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    #form-msg:not(:empty) {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      border: 1px solid var(--accent-soft-border);
+    }
+
+    #form-msg.is-error {
+      background: var(--status-rejected-bg);
+      color: var(--status-rejected-text);
+      border-color: #3A2226;
+    }
+
+    #form-msg.is-success {
+      background: var(--status-approved-bg);
+      color: var(--status-approved-text);
+      border-color: #1F4F4F;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 20px;
+      min-height: 48px;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition), opacity var(--transition);
+    }
+
+    .btn--primary {
+      background: linear-gradient(135deg, var(--accent-primary), #5CE1CF);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn--primary:hover {
+      background: linear-gradient(135deg, var(--accent-primary-hover), var(--accent-primary));
+      transform: translateY(-1px);
+    }
+
+    .btn--primary:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .btn--primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn--block {
+      width: 100%;
+    }
+
+    /* ======================================================================
+       8. DAFTAR PENGAJUAN SAYA (#requests) & FILTER STATUS
+       ========================================================================== */
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .filter-tab:hover {
+      border-color: var(--accent-soft-border);
+      background: var(--bg-surface);
+      color: var(--accent-primary);
+    }
+
+    .filter-tab.is-active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 3px 10px rgba(92, 225, 207, 0.22);
+    }
+
+    .req-item {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    .req-item:hover {
+      background: var(--bg-surface);
+      border-color: #214B57;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .req-item__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .req-item__type {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .req-item__dates {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .req-item__days {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .req-item__reason {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .req-item__meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Status Badges Pastel */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-badge--pending {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-text);
+    }
+    .status-badge--pending::before {
+      background: var(--status-pending-dot);
+    }
+
+    .status-badge--approved {
+      background: var(--status-approved-bg);
+      color: var(--status-approved-text);
+    }
+    .status-badge--approved::before {
+      background: var(--status-approved-dot);
+    }
+
+    .status-badge--rejected {
+      background: var(--status-rejected-bg);
+      color: var(--status-rejected-text);
+    }
+    .status-badge--rejected::before {
+      background: var(--status-rejected-dot);
+    }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <!-- Top Header Bar -->
+    <header class="dash__bar">
+      <a class="logo" href="/pages/employee/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Memuat…</span>
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="page-intro">
+      <h1 class="page-intro__title">Cuti &amp; Izin</h1>
+      <p class="page-intro__sub">Pantau kuota cuti dan kelola pengajuan ketidakhadiranmu.</p>
+    </div>
+
+    <div class="form-msg" id="load-error" hidden></div>
+
+    <!-- Section 1: Sisa Cuti -->
+    <section class="pcard" aria-labelledby="heading-balances">
+      <div class="pcard__head">
+        <h2 id="heading-balances">Sisa cuti</h2>
+        <span class="hint" id="balance-year"></span>
+      </div>
+      <div class="rows" id="balances"><p class="hint">Memuat…</p></div>
+    </section>
+
+    <!-- Section 2: Ajukan Cuti -->
+    <section class="pcard" aria-labelledby="heading-apply">
+      <h2 id="heading-apply">Ajukan cuti</h2>
+      <p class="hint">Persetujuan satu tingkat oleh HR. Kamu akan dapat kabar setelah diputuskan.</p>
+
+      <div class="field">
+        <label class="field__label" for="leave-type">Jenis</label>
+        <select class="input" id="leave-type"></select>
+      </div>
+
+      <div class="form-grid form-grid--dates form-grid-wrap">
+        <div class="field">
+          <label class="field__label" for="start-date">Tanggal mulai</label>
+          <input class="input" type="date" id="start-date" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="end-date">Tanggal selesai</label>
+          <input class="input" type="date" id="end-date" />
+        </div>
+      </div>
+
+      <div class="duration-pill" id="duration-preview" aria-live="polite">
+        <span>Estimasi durasi pengajuan</span>
+        <strong id="duration-days">Pilih tanggal</strong>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="reason">Alasan</label>
+        <textarea class="input" id="reason" rows="3" placeholder="Tulis alasan singkat"></textarea>
+      </div>
+
+      <p class="form-msg" id="form-msg"></p>
+      <button class="btn btn--primary btn--block" id="btn-submit" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        <span>Kirim pengajuan</span>
+      </button>
+    </section>
+
+    <!-- Section 2b: Ajukan Lembur -->
+    <section class="pcard" aria-labelledby="heading-apply-ot">
+      <h2 id="heading-apply-ot">Ajukan lembur</h2>
+      <p class="hint">Ajukan lembur sebelum dilakukan. Persetujuan satu tingkat oleh HR.</p>
+
+      <div class="field">
+        <label class="field__label" for="ot-date">Tanggal kerja</label>
+        <input class="input" type="date" id="ot-date" />
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="ot-minutes">Durasi lembur (menit)</label>
+        <input class="input" type="number" id="ot-minutes" min="1" step="1" placeholder="contoh: 120" />
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="ot-reason">Alasan</label>
+        <textarea class="input" id="ot-reason" rows="3" placeholder="Tulis alasan singkat"></textarea>
+      </div>
+
+      <p class="form-msg" id="ot-form-msg"></p>
+      <button class="btn btn--primary btn--block" id="btn-submit-ot" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        <span>Kirim pengajuan lembur</span>
+      </button>
+    </section>
+
+    <!-- Section 3: Pengajuan Saya -->
+    <section class="pcard" aria-labelledby="heading-requests">
+      <div class="pcard__head" style="flex-wrap: wrap;">
+        <h2 id="heading-requests">Pengajuan saya</h2>
+        <div class="filter-tabs" id="request-filters" role="tablist" aria-label="Filter status pengajuan">
+          <button type="button" class="filter-tab is-active" data-filter="all">Semua</button>
+          <button type="button" class="filter-tab" data-filter="pending">Menunggu</button>
+          <button type="button" class="filter-tab" data-filter="approved">Disetujui</button>
+          <button type="button" class="filter-tab" data-filter="rejected">Ditolak</button>
+        </div>
+      </div>
+      <div class="rows" id="requests"><p class="hint">Memuat…</p></div>
+    </section>
+
+    <!-- Section 4: Riwayat Lembur -->
+    <section class="pcard" aria-labelledby="heading-ot-requests">
+      <div class="pcard__head">
+        <h2 id="heading-ot-requests">Riwayat lembur</h2>
+        <span class="hint" id="ot-requests-status">Memuat…</span>
+      </div>
+      <div class="rows" id="ot-requests"><p class="hint">Memuat…</p></div>
+    </section>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/pages/employee-leave.js"></script>
+
+  <script>
+    (function () {
+      var startInput = document.getElementById('start-date');
+      var endInput = document.getElementById('end-date');
+      var durationLabel = document.getElementById('duration-days');
+
+      function updateDurationPreview() {
+        if (!startInput || !endInput || !durationLabel) return 0;
+        if (!startInput.value || !endInput.value) {
+          durationLabel.textContent = 'Pilih tanggal';
+          return 0;
+        }
+        var start = new Date(startInput.value + 'T00:00:00');
+        var end = new Date(endInput.value + 'T00:00:00');
+        if (end < start) {
+          durationLabel.textContent = 'Tanggal selesai mendahului mulai';
+          return -1;
+        }
+        var diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        durationLabel.textContent = diffDays + ' hari kalender';
+        return diffDays;
+      }
+
+      if (startInput && endInput) {
+        startInput.addEventListener('change', function () {
+          if (!endInput.value || endInput.value < startInput.value) {
+            endInput.value = startInput.value;
+          }
+          updateDurationPreview();
+        });
+        endInput.addEventListener('change', updateDurationPreview);
+      }
+
+      var activeFilter = 'all';
+      var filterBtns = document.querySelectorAll('#request-filters .filter-tab');
+      var requestsContainer = document.getElementById('requests');
+
+      function applyDomFilter() {
+        if (!requestsContainer) return;
+        var items = requestsContainer.querySelectorAll('[data-status]');
+        if (!items.length) return;
+        items.forEach(function (el) {
+          var status = el.getAttribute('data-status');
+          el.style.display = (activeFilter === 'all' || status === activeFilter) ? '' : 'none';
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          applyDomFilter();
+        });
+      });
+
+      window.updateDurationPreview = updateDurationPreview;
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

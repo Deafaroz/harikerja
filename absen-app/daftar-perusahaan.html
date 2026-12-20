@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Daftarkan perusahaan · HariKerja</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="auth">
+    <header class="auth__head">
+      <a class="logo" href="/index.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <p class="auth__tagline">Daftarkan perusahaanmu, langsung bisa dipakai tim.</p>
+    </header>
+
+    <main class="auth__card is-wide">
+      <p class="demo-banner" hidden>Mode tampilan — belum tersambung ke database.</p>
+
+      <div class="steps" aria-label="Langkah pendaftaran">
+        <div class="steps__item is-active" data-step="1">
+          <span class="steps__bar"></span><span class="steps__label">Perusahaan</span>
+        </div>
+        <div class="steps__item" data-step="2">
+          <span class="steps__bar"></span><span class="steps__label">Admin</span>
+        </div>
+        <div class="steps__item" data-step="3">
+          <span class="steps__bar"></span><span class="steps__label">Konfirmasi</span>
+        </div>
+      </div>
+
+      <h1 class="auth__title" id="step-title">Tentang perusahaanmu</h1>
+      <p class="auth__sub" id="step-sub">Data ini dipakai untuk menyiapkan aplikasi dan tagihan.</p>
+
+      <!-- Langkah 1: perusahaan -->
+      <section data-panel="1">
+        <div class="field">
+          <label class="field__label" for="company-name">Nama perusahaan</label>
+          <input class="input" id="company-name" type="text" autocomplete="organization"
+                 placeholder="Contoh: PT Sinar Jaya Abadi">
+          <span class="field-error" id="company-name-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="industry">Bidang usaha</label>
+          <select class="input" id="industry">
+            <option value="">Pilih bidang usaha</option>
+            <option value="jasa">Jasa / konsultan</option>
+            <option value="perdagangan">Perdagangan / retail</option>
+            <option value="manufaktur">Manufaktur / pabrik</option>
+            <option value="konstruksi">Konstruksi / properti</option>
+            <option value="logistik">Logistik / transportasi</option>
+            <option value="kesehatan">Kesehatan</option>
+            <option value="pendidikan">Pendidikan</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+          <span class="field-error" id="industry-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <div class="field__row">
+            <label class="field__label" for="headcount">Total staf / karyawan</label>
+            <span class="field__aside" id="seat-hint">5 seat pertama gratis</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" id="headcount-minus" aria-label="Kurangi total karyawan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <input class="stepper__input" id="headcount" type="number" inputmode="numeric" min="1" max="5000" step="1" value="10" aria-label="Total staf atau karyawan">
+            <button type="button" class="stepper__btn" id="headcount-plus" aria-label="Tambah total karyawan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <p class="hint">Termasuk kamu sendiri. Bisa diketik langsung atau pakai tombol − / +.</p>
+          <span class="field-error" id="headcount-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Pilih paket langganan</span>
+          <div class="plans" id="plans" role="radiogroup" aria-label="Paket langganan">
+            <p class="muted small">Memuat paket…</p>
+          </div>
+          <span class="field-error" id="plan-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Siklus penagihan</span>
+          <div class="chips" id="chips-cycle" role="group" aria-label="Siklus penagihan">
+            <button type="button" class="chip is-on" data-cycle="monthly">Bulanan</button>
+            <button type="button" class="chip" data-cycle="semiannual">6 Bulan (-3%)</button>
+            <button type="button" class="chip" data-cycle="annual">Tahunan (-5%)</button>
+          </div>
+          <p class="hint">Diskon siklus dihitung per bulan.</p>
+        </div>
+
+        <div class="pricebox" id="price-preview" aria-live="polite">
+          <div class="pricebox__head">
+            <p class="pricebox__title">Perkiraan biaya</p>
+            <span class="pricebox__rate" id="price-rate">—</span>
+          </div>
+          <div class="pricebox__row">
+            <span id="price-seats-label">Seat ditagihkan</span>
+            <span class="pricebox__val" id="price-seats">—</span>
+          </div>
+          <div class="pricebox__row">
+            <span>Subtotal</span>
+            <span class="pricebox__val" id="price-subtotal">—</span>
+          </div>
+          <div class="pricebox__row" id="price-discount-row" hidden>
+            <span id="price-discount-label">Diskon siklus</span>
+            <span class="pricebox__val" id="price-discount">—</span>
+          </div>
+          <div class="pricebox__row">
+            <span>PPN 11%</span>
+            <span class="pricebox__val" id="price-tax">—</span>
+          </div>
+          <div class="pricebox__total">
+            <span>Estimasi per bulan</span>
+            <strong id="price-total">—</strong>
+          </div>
+          <p class="pricebox__note">Gratis 14 hari pertama — belum ditagihkan sekarang.</p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="city">Kota kantor pusat</label>
+          <input class="input" id="city" type="text" autocomplete="address-level2" placeholder="Contoh: Bandung">
+          <span class="field-error" id="city-error" hidden></span>
+        </div>
+
+        <p class="form-msg" id="msg-1" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-step-1">Lanjut</button>
+      </section>
+
+      <!-- Langkah 2: akun admin -->
+      <section data-panel="2" hidden>
+        <div class="field">
+          <label class="field__label" for="admin-name">Nama lengkap</label>
+          <input class="input" id="admin-name" type="text" autocomplete="name" placeholder="Nama kamu">
+          <span class="field-error" id="admin-name-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="admin-email">Email kantor</label>
+          <input class="input" id="admin-email" type="email" inputmode="email" autocomplete="email" placeholder="nama@perusahaan.com">
+          <p class="hint">Email ini jadi akun admin perusahaan.</p>
+          <span class="field-error" id="admin-email-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="admin-phone">Nomor WhatsApp</label>
+          <input class="input" id="admin-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
+          <p class="hint">Dipakai untuk konfirmasi pendaftaran.</p>
+          <span class="field-error" id="admin-phone-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password">Password</label>
+          <div class="input-wrap">
+            <input class="input" id="password" type="password" autocomplete="new-password" placeholder="Minimal 10 karakter">
+            <button type="button" class="input-wrap__btn" data-toggle-password="password" aria-label="Tampilkan password" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pw" id="pw-meter" aria-hidden="true">
+            <div class="pw__bars">
+              <span class="pw__bar"></span><span class="pw__bar"></span><span class="pw__bar"></span>
+            </div>
+            <p class="pw__label">Minimal 10 karakter</p>
+          </div>
+          <span class="field-error" id="password-error" hidden></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password2">Ulangi password</label>
+          <input class="input" id="password2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
+          <span class="field-error" id="password2-error" hidden></span>
+        </div>
+
+        <p class="form-msg" id="msg-2" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-step-2">Lanjut</button>
+        <button class="btn btn--text btn--block" type="button" data-back="1">Kembali</button>
+      </section>
+
+      <!-- Langkah 3: ringkasan -->
+      <section data-panel="3" hidden>
+        <div class="summary">
+          <div class="summary__row"><span class="summary__key">Perusahaan</span><span class="summary__val" id="sum-company">—</span></div>
+          <div class="summary__row"><span class="summary__key">Bidang usaha</span><span class="summary__val" id="sum-industry">—</span></div>
+          <div class="summary__row"><span class="summary__key">Karyawan</span><span class="summary__val" id="sum-headcount">—</span></div>
+          <div class="summary__row"><span class="summary__key">Paket</span><span class="summary__val" id="sum-plan">—</span></div>
+          <div class="summary__row"><span class="summary__key">Siklus penagihan</span><span class="summary__val" id="sum-cycle">—</span></div>
+          <div class="summary__row"><span class="summary__key">Kota</span><span class="summary__val" id="sum-city">—</span></div>
+          <div class="summary__row"><span class="summary__key">Admin</span><span class="summary__val" id="sum-admin">—</span></div>
+          <div class="summary__row"><span class="summary__key">Email &amp; WhatsApp</span><span class="summary__val summary__val--muted" id="sum-contact">—</span></div>
+          <div class="summary__row" id="sum-discount-row" hidden><span class="summary__key">Diskon siklus</span><span class="summary__val" id="sum-discount">—</span></div>
+        </div>
+
+        <div class="summary summary--total">
+          <div class="summary__row"><span class="summary__key">Perkiraan per bulan</span><span class="summary__val" id="sum-total">—</span></div>
+        </div>
+        <p class="hint" id="sum-note">Paket Standard. 5 karyawan pertama gratis, sudah termasuk PPN.</p>
+
+        <label class="agree">
+          <input type="checkbox" id="agree">
+          <span>Saya setuju datanya dipakai untuk menyiapkan akun perusahaan dan dihubungi soal pendaftaran ini.</span>
+        </label>
+
+        <p class="form-msg" id="msg-3" role="alert"></p>
+
+        <button class="btn btn--primary btn--block" type="button" id="btn-submit">Kirim pendaftaran</button>
+        <button class="btn btn--text btn--block" type="button" data-back="2">Kembali</button>
+      </section>
+
+      <!-- Selesai -->
+      <section data-panel="4" hidden>
+        <div class="done">
+          <div class="done__mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <p class="done__text" id="done-text">
+            Akun perusahaan sudah aktif dengan masa coba 14 hari. Kamu bisa langsung
+            masuk dan menyiapkan cabang, karyawan, dan jadwal. Staff HariKerja akan
+            menghubungi lewat WhatsApp untuk membantu penyiapan awal.
+          </p>
+        </div>
+        <a class="btn btn--primary btn--block" id="done-link" href="/pages/setup/dashboard.html" style="margin-top:16px">Mulai atur perusahaan</a>
+      </section>
+    </main>
+
+    <footer class="auth__foot">
+      Sudah punya akun? <a class="link" href="/index.html">Masuk</a><br>
+      <span style="font-size:13px">Punya kode aktivasi? <a class="link" href="/daftar.html">Aktifkan akun</a></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/pages/register-company.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

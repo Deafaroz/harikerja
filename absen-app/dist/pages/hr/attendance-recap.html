@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Rekap Absensi · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/hr/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Rekap absensi</span>
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="form-msg" id="load-error" hidden></div>
+    <div id="msg" hidden></div>
+
+    <section class="pcard">
+      <h2>Filter</h2>
+      <div class="form-row">
+        <div class="field">
+          <label class="field__label" for="from-date">Dari tanggal</label>
+          <input class="input" id="from-date" type="date" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="to-date">Sampai tanggal</label>
+          <input class="input" id="to-date" type="date" />
+        </div>
+      </div>
+      <div class="form-row form-row--stack">
+        <div class="field">
+          <label class="field__label" for="branch-filter">Cabang</label>
+          <select class="input" id="branch-filter"><option value="">Semua cabang</option></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="employee-filter">Karyawan</label>
+          <select class="input" id="employee-filter"><option value="">Semua karyawan</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="status-filter">Status hari</label>
+        <select class="input" id="status-filter">
+          <option value="">Semua status</option>
+          <option value="scheduled">Belum absen</option>
+          <option value="present">Hadir tepat</option>
+          <option value="late">Terlambat</option>
+          <option value="absent">Alpha</option>
+          <option value="on_leave">Cuti</option>
+          <option value="sick">Sakit</option>
+          <option value="permit">Izin</option>
+          <option value="day_off">Libur</option>
+          <option value="holiday">Hari libur</option>
+        </select>
+      </div>
+      <button class="btn btn--primary btn--block" id="apply-filter" type="button">Tampilkan</button>
+    </section>
+
+    <section class="pcard">
+      <div class="pcard__head">
+        <h2>Daftar rekap</h2>
+        <span class="hint" id="list-status">Memuat…</span>
+      </div>
+      <div id="recap-list"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+        <button class="btn btn--primary btn--sm" type="button" id="export-recap-pdf">Export PDF</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="export-recap-excel">Export Excel</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/vendor/xlsx.full.min.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script src="/assets/js/download.js"></script>
+  <script src="/assets/js/pages/attendance-recap.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

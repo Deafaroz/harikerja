@@ -1,0 +1,15 @@
+{
+  "appId": "com.harikerja.app",
+  "appName": "HariKerja",
+  "webDir": "www",
+  "server": {
+    "url": "https://harikerja.freebuff.site",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": ["harikerja.freebuff.site"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "disable"
+  }
+}

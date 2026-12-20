@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071A21" />
+  <title>Kunjungan · HariKerja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HariKerja" />
+  <link rel="apple-touch-icon" href="/assets/img/icon.svg" />
+  <style>
+    .vcal { width:100%; border-collapse:collapse; table-layout:fixed; }
+    .vcal th { padding:6px 2px; font-size:0.72rem; font-weight:600; color:var(--c-muted); text-align:center; }
+    .vcal td { padding:4px 2px; text-align:center; vertical-align:top; height:46px; }
+    .vcal .day { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; width:34px; height:34px; border-radius:999px; font-size:0.85rem; font-weight:500; cursor:pointer; }
+    .vcal .day.has { background:var(--c-primary-50); color:var(--c-primary); font-weight:700; }
+    .vcal .day.sel { background:var(--c-primary); color:#fff; }
+    .vcal .day.today { box-shadow:inset 0 0 0 2px var(--c-primary); }
+    .vcal .day.other { color:var(--c-muted); opacity:0.45; }
+    .vcal .dot { width:4px; height:4px; border-radius:999px; background:var(--c-primary); margin-top:2px; }
+  </style>
+  <script src="/assets/js/theme.js"></script>
+  <link rel="stylesheet" href="/assets/css/soft-theme.css" />
+</head>
+<body>
+  <div class="dash">
+    <header class="dash__bar">
+      <a class="logo" href="/pages/employee/dashboard.html" aria-label="HariKerja">
+        <span class="logo__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            <path d="M8.4 15.6a5.1 5.1 0 0 1 0-7.2"/>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"/>
+            <path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"/>
+          </svg>
+        </span>
+        <span class="logo__text">HariKerja</span>
+      </a>
+      <span class="dash__company" id="company-line">Memuat…</span>
+      <button class="dash__avatar" type="button" data-open-menu aria-label="Buka menu">A</button>
+    </header>
+
+    <div class="form-msg" id="load-error" hidden></div>
+
+    <section class="pcard">
+      <p class="dash__hello">Jadwal Kunjungan Saya</p>
+      <h1 class="dash__title">Kunjungan</h1>
+      <p class="hint">Lihat kalender dan jadwal kunjungan klien per minggu.</p>
+    </section>
+
+    <section class="pcard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3)">
+        <button type="button" id="cal-prev" class="btn btn--ghost btn--sm" aria-label="Bulan sebelumnya">‹</button>
+        <h2 id="cal-title" style="margin:0;font-size:1rem">Memuat…</h2>
+        <button type="button" id="cal-next" class="btn btn--ghost btn--sm" aria-label="Bulan berikutnya">›</button>
+      </div>
+      <table class="vcal" id="cal-grid">
+        <thead><tr>
+          <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="pcard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3);gap:var(--space-2);flex-wrap:wrap">
+        <h2 id="week-title" style="margin:0;font-size:1rem">Jadwal minggu ini</h2>
+        <div style="display:flex;gap:var(--space-2)">
+          <button type="button" id="week-prev" class="btn btn--ghost btn--sm">‹ Minggu lalu</button>
+          <button type="button" id="week-today" class="btn btn--ghost btn--sm">Minggu ini</button>
+          <button type="button" id="week-next" class="btn btn--ghost btn--sm">Minggu depan ›</button>
+        </div>
+      </div>
+      <div id="week-list" style="display:grid;gap:var(--space-3)"></div>
+    </section>
+  </div>
+
+  <script src="/assets/vendor/supabase-js.js"></script>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/supabase.js"></script>
+  <script src="/assets/js/ui.js"></script>
+  <script src="/assets/js/rpc.js"></script>
+  <script src="/assets/js/api/profile.js"></script>
+  <script src="/assets/js/permissions.js"></script>
+  <script src="/assets/js/guard.js"></script>
+  <script src="/assets/js/ui/nav.js"></script>
+  <script>
+    (function () {
+      function esc(v){ var s=String(v==null?'':v); return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;'); }
+      function dayKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+      function parseDate(s){ var p=s.split('-'); return new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); }
+      function fmtDateID(s){ if(!s) return '-'; try { return parseDate(s).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); } catch(e){ return s; } }
+      function timeText(v){ if(!v) return '-'; try { return new Date(v).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); } catch(e){ return String(v).slice(0,5); } }
+
+      Guard.requireAuth({}).then(async function (p) {
+        if (!p) return;
+        var profile = p;
+        Nav.mount(profile, { active: '/pages/employee/visits.html' });
+        var av = document.querySelector('.dash__avatar');
+        if (av) { var parts=String(profile.fullName||'?').trim().split(/\s+/); av.textContent=((parts[0]||'?')[0]+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase(); }
+        var cl = document.getElementById('company-line'); if (cl) cl.textContent = profile.company?profile.company.name:'Perusahaan';
+        if (!profile.employeeId) { document.getElementById('load-error').textContent='Akun belum terhubung ke data karyawan.'; document.getElementById('load-error').hidden=false; return; }
+
+        var res = await window.sb.from('visit_schedules').select('id, visit_date, scheduled_time, client_name, client_address, latitude, longitude, radius_m, purpose, status, visit_attendance(check_in_at, check_out_at, activity_notes)').eq('employee_id', profile.employeeId).order('visit_date', { ascending: true }).order('scheduled_time', { ascending: true, nullsFirst: false });
+        var visits = res.data || [];
+        // attach attendance (handle object/array)
+        visits.forEach(function(v){
+          var va = v.visit_attendance;
+          v._att = Array.isArray(va) ? (va[0] || {}) : (va || {});
+        });
+
+        // map date -> visits
+        var byDate = {};
+        visits.forEach(function(v){ (byDate[v.visit_date] = byDate[v.visit_date] || []).push(v); });
+
+        // calendar state
+        var calDate = new Date();
+        calDate.setDate(1);
+        var selDate = null;
+
+        function renderCalendar() {
+          var y = calDate.getFullYear(), m = calDate.getMonth();
+          var monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+          document.getElementById('cal-title').textContent = monthNames[m] + ' ' + y;
+          var first = new Date(y, m, 1);
+          var startDay = (first.getDay() + 6) % 7; // Monday=0
+          var daysInMonth = new Date(y, m+1, 0).getDate();
+          var tbody = document.querySelector('#cal-grid tbody');
+          var html = '';
+          var day = 1;
+          // 6 rows max
+          for (var r=0; r<6; r++) {
+            html += '<tr>';
+            for (var c=0; c<7; c++) {
+              var idx = r*7 + c;
+              if (idx < startDay || day > daysInMonth) {
+                html += '<td></td>';
+              } else {
+                var dstr = y + '-' + String(m+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+                var has = !!byDate[dstr];
+                var isToday = dstr === dayKey(new Date());
+                var isSel = selDate === dstr;
+                var cls = 'day' + (has?' has':'') + (isSel?' sel':'') + (isToday?' today':'');
+                html += '<td><span class="' + cls + '" data-date="' + dstr + '">' + day + (has?'<span class="dot"></span>':'') + '</span></td>';
+                day++;
+              }
+            }
+            html += '</tr>';
+            if (day > daysInMonth) break;
+          }
+          tbody.innerHTML = html;
+          tbody.querySelectorAll('.day').forEach(function(el){
+            el.addEventListener('click', function(){
+              selDate = el.getAttribute('data-date');
+              renderCalendar();
+              // filter week list to that day
+              renderWeekList(parseDate(selDate), true);
+            });
+          });
+        }
+
+        // week list state
+        var weekStart = mondayOf(new Date());
+        function mondayOf(d){ var x=new Date(d); var day=(x.getDay()+6)%7; x.setDate(x.getDate()-day); x.setHours(0,0,0,0); return x; }
+        function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+        function fmtRange(s,e){ return s.toLocaleDateString('id-ID',{day:'numeric',month:'short'}) + ' – ' + e.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
+
+        function renderWeekList(start, singleDay) {
+          var box = document.getElementById('week-list');
+          var title = document.getElementById('week-title');
+          if (singleDay && selDate) {
+            title.textContent = 'Jadwal ' + fmtDateID(selDate);
+          } else {
+            var end = addDays(start, 6);
+            title.textContent = 'Jadwal ' + fmtRange(start, end);
+          }
+          var dates = singleDay && selDate ? [selDate] : [];
+          if (!singleDay) {
+            for (var i=0;i<7;i++){ dates.push(dayKey(addDays(start,i))); }
+          }
+          var html = '';
+          var any = false;
+          dates.forEach(function(ds){
+            var list = byDate[ds] || [];
+            if (!list.length) return;
+            any = true;
+            html += '<div style="margin-bottom:var(--space-2)"><p style="margin:0 0 6px;font-weight:600;font-size:0.9rem">' + esc(fmtDateID(ds)) + '</p>';
+            list.forEach(function(v){
+              var a = v._att || {};
+              var tIn = a.check_in_at ? timeText(a.check_in_at) : '-';
+              var tOut = a.check_out_at ? timeText(a.check_out_at) : '-';
+              var mapsUrl = (v.latitude != null && v.longitude != null)
+                ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v.latitude + ',' + v.longitude)
+                : (v.client_address ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v.client_address) : null);
+              html += '<div class="pcard" style="margin-bottom:var(--space-2);display:flex;align-items:flex-start;gap:var(--space-3)">' +
+                '<div style="flex:1;min-width:0">' +
+                '<p style="margin:0;font-weight:600;font-size:1rem">' + esc(v.client_name) + '</p>' +
+                '<p class="hint" style="margin:4px 0 0">' + (v.scheduled_time ? 'pukul ' + esc(String(v.scheduled_time).slice(0,5)) : '') + ' · ' + esc(v.status) + '</p>' +
+                (v.client_address ? '<p class="hint" style="margin:4px 0 0">' + esc(v.client_address) + '</p>' : '') +
+                '<p class="hint" style="margin:4px 0 0">Masuk: ' + esc(tIn) + ' · Pulang: ' + esc(tOut) + '</p>' +
+                (a.activity_notes ? '<p class="hint" style="margin:4px 0 0">Catatan: ' + esc(a.activity_notes) + '</p>' : '') +
+                (v.purpose ? '<p class="hint" style="margin:4px 0 0">Tujuan: ' + esc(v.purpose) + '</p>' : '') +
+                '</div>' +
+                (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Buka peta rute" title="Buka peta rute" style="flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--c-primary-50);color:var(--c-primary);text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></a>' : '') +
+              '</div>';
+            });
+            html += '</div>';
+          });
+          if (!any) { box.innerHTML = '<div class="pcard"><p class="hint">Tidak ada jadwal kunjungan pada rentang ini.</p></div>'; return; }
+          box.innerHTML = html;
+        }
+
+        document.getElementById('cal-prev').addEventListener('click', function(){ calDate.setMonth(calDate.getMonth()-1); renderCalendar(); });
+        document.getElementById('cal-next').addEventListener('click', function(){ calDate.setMonth(calDate.getMonth()+1); renderCalendar(); });
+        document.getElementById('week-prev').addEventListener('click', function(){ selDate=null; weekStart = addDays(weekStart,-7); renderWeekList(weekStart,false); });
+        document.getElementById('week-next').addEventListener('click', function(){ selDate=null; weekStart = addDays(weekStart,7); renderWeekList(weekStart,false); });
+        document.getElementById('week-today').addEventListener('click', function(){ selDate=null; weekStart = mondayOf(new Date()); renderWeekList(weekStart,false); });
+
+        renderCalendar();
+        renderWeekList(weekStart,false);
+      });
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
+  </script>
+</body>
+</html>
